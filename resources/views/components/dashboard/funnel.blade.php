@@ -38,8 +38,8 @@
         ],
         'withdrawn' => [
             'label' => __('Withdrawn'),
-            'bar' => 'bg-gray-400 dark:bg-gray-500',
-            'dot' => 'bg-gray-400',
+            'bar' => 'bg-slate-400 dark:bg-slate-500',
+            'dot' => 'bg-slate-400 dark:bg-slate-500',
         ],
     ];
 @endphp
@@ -55,8 +55,10 @@
                 @endphp
                 @if ($count > 0)
                     <div
-                        style="width: {{ max($pct, 1.5) }}%"
-                        class="{{ $meta['bar'] }} transition-all duration-300"
+                        x-data="{ width: 0 }"
+                        x-init="if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) width = {{ max($pct, 1.5) }}; else requestAnimationFrame(() => width = {{ max($pct, 1.5) }})"
+                        x-bind:style="`width: ${width}%`"
+                        class="{{ $meta['bar'] }} transition-[width] duration-600 motion-reduce:transition-none"
                         title="{{ $meta['label'] }}: {{ number_format($count) }} ({{ round($pct, 1) }}%)"
                     ></div>
                 @endif
@@ -76,7 +78,7 @@
                 @endphp
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="size-2 shrink-0 rounded-full {{ $meta['dot'] }}"></span>
-                    <span class="truncate text-slate-700 dark:text-slate-300">{{ $meta['label'] }}</span>
+                    <span class="truncate text-slate-700 dark:text-slate-400">{{ $meta['label'] }}</span>
                 </div>
                 <span class="text-right font-medium tabular-nums text-slate-900 dark:text-white">{{ number_format($count) }}</span>
                 <span class="text-right tabular-nums text-slate-500 dark:text-slate-400">{{ $pct }}%</span>

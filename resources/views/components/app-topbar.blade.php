@@ -23,7 +23,7 @@
             {{-- Role / Company badge --}}
             @if ($isAdmin)
                 <span
-                    class="hidden items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 sm:inline-flex dark:border-indigo-800/40 dark:bg-indigo-950/40 dark:text-indigo-300">
+                    class="hidden items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 sm:inline-flex dark:border-indigo-500/20 dark:bg-indigo-500/10 dark:text-indigo-400">
                     <flux:icon.shield-check class="size-3.5" />
                     {{ __('Administrator') }}
                 </span>
@@ -45,7 +45,7 @@
                 <a href="{{ route('notifications.index') }}" wire:navigate
                     title="{{ __('Notifications') }}"
                     aria-label="{{ __('Notifications') }}"
-                    class="relative inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-indigo-400">
+                    class="relative inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-indigo-400">
                     <flux:icon.bell class="size-4.5" />
                     @if ($unreadCount > 0)
                         <span

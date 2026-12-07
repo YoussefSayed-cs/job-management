@@ -3,17 +3,16 @@
 
 <script>
     (() => {
-        let appearance = window.localStorage.getItem('flux.appearance');
-
-        if (appearance === null) {
-            appearance = 'light';
-            window.localStorage.setItem('flux.appearance', appearance);
-        }
-
-        const isDark = appearance === 'dark'
-            || (appearance === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-        document.documentElement.classList.toggle('dark', isDark);
+        const media = window.matchMedia('(prefers-color-scheme: dark)');
+        const appearance = () => window.localStorage.getItem('flux.appearance') ?? 'system';
+        const apply = () => document.documentElement.classList.toggle(
+            'dark',
+            appearance() === 'dark' || (appearance() === 'system' && media.matches)
+        );
+        apply();
+        media.addEventListener?.('change', () => {
+            if (appearance() === 'system') apply();
+        });
     })();
 </script>
 

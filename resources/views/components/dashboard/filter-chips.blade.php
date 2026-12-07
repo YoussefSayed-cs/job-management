@@ -12,14 +12,14 @@
             <a href="{{ $chip['url'] }}" wire:navigate
                 class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white">
                 <span>{{ $chip['label'] }}</span>
-                <span class="rounded bg-slate-100 px-1.5 py-0.2 text-[0.6875rem] font-semibold tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span class="rounded bg-slate-100 px-1.5 py-0.2 text-[0.6875rem] font-semibold tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-400">
                     {{ number_format($chip['count']) }}
                 </span>
             </a>
         @else
             <span class="inline-flex items-center gap-1.5 px-2 py-1 font-medium">
                 <span>{{ $chip['label'] }}</span>
-                <span class="rounded bg-slate-100 px-1.5 py-0.2 text-[0.6875rem] font-semibold tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span class="rounded bg-slate-100 px-1.5 py-0.2 text-[0.6875rem] font-semibold tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-400">
                     {{ number_format($chip['count']) }}
                 </span>
             </span>

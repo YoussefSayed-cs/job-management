@@ -52,13 +52,13 @@
     $isProcessing = $type === 'ai' && $normalized === 'processing';
 
     $badgeClasses = match ($tone) {
-        'emerald' => 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-300',
-        'red' => 'border-red-200 bg-red-50 text-red-700 dark:border-red-800/50 dark:bg-red-950/40 dark:text-red-300',
-        'amber' => 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-300',
-        'sky' => 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800/50 dark:bg-sky-950/40 dark:text-sky-300',
-        'indigo' => 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-950/40 dark:text-indigo-300',
-        'gray' => 'border-gray-200 bg-gray-100 text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300',
-        default => 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+        'emerald' => 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-1 dark:ring-inset dark:ring-emerald-500/20',
+        'red' => 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400 dark:ring-1 dark:ring-inset dark:ring-red-500/20',
+        'amber' => 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-1 dark:ring-inset dark:ring-amber-500/20',
+        'sky' => 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-400 dark:ring-1 dark:ring-inset dark:ring-sky-500/20',
+        'indigo' => 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-500/20 dark:bg-indigo-500/10 dark:text-indigo-400 dark:ring-1 dark:ring-inset dark:ring-indigo-500/20',
+        'gray' => 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-500/20 dark:bg-slate-500/10 dark:text-slate-400 dark:ring-1 dark:ring-inset dark:ring-slate-500/20',
+        default => 'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-500/20 dark:bg-slate-500/10 dark:text-slate-400 dark:ring-1 dark:ring-inset dark:ring-slate-500/20',
     };
 
     $dotClasses = match ($tone) {
@@ -67,7 +67,7 @@
         'amber' => 'bg-amber-500',
         'sky' => 'bg-sky-500',
         'indigo' => 'bg-indigo-500',
-        'gray' => 'bg-gray-500',
+        'gray' => 'bg-slate-500',
         default => 'bg-slate-500',
     };
 @endphp

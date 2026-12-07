@@ -2,7 +2,7 @@
     'stats' => [],
 ])
 
-<div {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-indigo-200 hover:shadow-sm motion-reduce:transition-none dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-900/70']) }}>
+<div {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-[border-color,box-shadow,background-color] duration-200 hover:border-indigo-200 hover:shadow-sm motion-reduce:transition-none dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40']) }}>
     <div class="grid grid-cols-2 gap-px bg-slate-200 lg:grid-cols-4 dark:bg-slate-800">
         @if (!empty($stats))
             @foreach ($stats as $stat)

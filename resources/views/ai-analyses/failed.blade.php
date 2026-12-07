@@ -1,60 +1,59 @@
 <x-jobs.layout title="Failed AI analyses">
     <div class="space-y-6">
-        <x-jobs.page-heading
-            title="Failed AI analyses"
-            description="Retry analyses that failed. Scores and feedback are not shown to admins."
+        <x-ui.page-header
+            :title="__('Failed AI analyses')"
+            :description="__('Retry analyses that failed. Scores and feedback are not shown to admins.')"
         />
 
-        @if (session('status'))
-            <div class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200">
-                {{ session('status') }}
-            </div>
+        <x-ui.toast />
+
+        @if ($analyses->isEmpty())
+            <x-ui.card>
+                <x-ui.empty-state
+                    icon="sparkles"
+                    :title="__('No failed analyses')"
+                    :text="__('There are no AI analyses waiting for a retry.')"
+                />
+            </x-ui.card>
+        @else
+            <x-ui.table :headers="[
+                __('Job'),
+                __('Company'),
+                __('Reason'),
+                __('Attempts'),
+                ['label' => __('Action'), 'align' => 'right'],
+            ]">
+                @foreach ($analyses as $analysis)
+                    <tr>
+                        <td class="max-w-56 px-5 py-3.5 font-medium text-slate-900 dark:text-slate-100">
+                            <span class="line-clamp-2">{{ $analysis->application?->job_title ?? __('Unavailable') }}</span>
+                        </td>
+                        <td class="max-w-48 px-5 py-3.5 text-slate-700 dark:text-slate-300">
+                            <span class="line-clamp-2">{{ $analysis->application?->company_name ?? __('Unavailable') }}</span>
+                        </td>
+                        <td class="max-w-md whitespace-normal px-5 py-3.5 text-slate-600 dark:text-slate-400">
+                            {{ $analysis->failure_reason }}
+                        </td>
+                        <td class="px-5 py-3.5 tabular-nums text-slate-700 dark:text-slate-300">
+                            {{ number_format($analysis->attempts) }}
+                        </td>
+                        <td class="px-5 py-3.5 text-right">
+                            <form method="POST" action="{{ route('ai-analyses.retry', $analysis) }}">
+                                @csrf
+                                <button type="submit"
+                                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:bg-indigo-500 dark:hover:bg-indigo-600 dark:focus-visible:ring-offset-slate-900">
+                                    <flux:icon.arrow-path class="size-4" aria-hidden="true" />
+                                    {{ __('Retry') }}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                @endforeach
+
+                <x-slot:footer>
+                    {{ $analyses->links() }}
+                </x-slot:footer>
+            </x-ui.table>
         @endif
-
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div class="overflow-x-auto">
-                <table class="w-full min-w-[760px] text-left text-sm">
-                    <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-400">
-                        <tr>
-                            <th class="px-6 py-3">Job</th>
-                            <th class="px-6 py-3">Company</th>
-                            <th class="px-6 py-3">Reason</th>
-                            <th class="px-6 py-3">Attempts</th>
-                            <th class="px-6 py-3">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                        @forelse ($analyses as $analysis)
-                            <tr>
-                                <td class="px-6 py-4 font-medium">{{ $analysis->application?->job_title ?? 'Unavailable' }}</td>
-                                <td class="px-6 py-4">{{ $analysis->application?->company_name ?? 'Unavailable' }}</td>
-                                <td class="max-w-md whitespace-normal px-6 py-4 text-slate-600 dark:text-slate-300">
-                                    {{ $analysis->failure_reason }}
-                                </td>
-                                <td class="px-6 py-4">{{ $analysis->attempts }}</td>
-                                <td class="px-6 py-4">
-                                    <form method="POST" action="{{ route('ai-analyses.retry', $analysis) }}">
-                                        @csrf
-                                        <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
-                                            Retry
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="px-6 py-12 text-center text-slate-500">
-                                    No failed analyses.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="border-t border-slate-100 px-5 py-4 dark:border-slate-800">
-                {{ $analyses->links() }}
-            </div>
-        </section>
     </div>
 </x-jobs.layout>

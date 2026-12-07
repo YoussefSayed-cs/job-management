@@ -4,7 +4,7 @@
     'padding' => true,
 ])
 
-<section {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900']) }}>
+<section {{ $attributes->merge(['class' => 'app-surface overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-indigo-200 motion-reduce:transform-none motion-reduce:transition-none dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40']) }}>
     @if (isset($header))
         <div class="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
             {{ $header }}

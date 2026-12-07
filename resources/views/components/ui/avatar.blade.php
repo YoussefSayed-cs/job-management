@@ -20,10 +20,10 @@
 
 @if ($src)
     <img src="{{ $src }}" alt="{{ $name }}"
-        {{ $attributes->merge(['class' => "shrink-0 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700 {$sizeClasses}"]) }} />
+        {{ $attributes->merge(['class' => "shrink-0 rounded-full bg-white p-0.5 object-cover ring-1 ring-slate-200 dark:bg-slate-100 dark:ring-slate-700 {$sizeClasses}"]) }} />
 @else
     <span aria-label="{{ $name }}"
-        {{ $attributes->merge(['class' => "inline-flex shrink-0 items-center justify-center rounded-full bg-indigo-50 font-semibold text-indigo-700 ring-1 ring-indigo-200/80 dark:bg-indigo-950/60 dark:text-indigo-300 dark:ring-indigo-800/50 {$sizeClasses}"]) }}>
+        {{ $attributes->merge(['class' => "inline-flex shrink-0 items-center justify-center rounded-full bg-indigo-50 font-semibold text-indigo-700 ring-1 ring-indigo-200/80 dark:bg-indigo-500/10 dark:text-indigo-400 dark:ring-indigo-500/20 {$sizeClasses}"]) }}>
         {{ $initials ?: '?' }}
     </span>
 @endif

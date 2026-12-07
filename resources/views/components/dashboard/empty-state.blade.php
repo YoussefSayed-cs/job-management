@@ -8,7 +8,7 @@
 ])
 
 <div {{ $attributes->merge(['class' => 'flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/70 px-6 py-12 text-center dark:border-slate-800 dark:bg-slate-900/60']) }}>
-    <div class="flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-slate-700 shadow-xs dark:border-slate-700/60 dark:bg-slate-800 dark:text-slate-300">
+    <div class="flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-slate-700 shadow-xs dark:border-slate-700/60 dark:bg-slate-800 dark:text-slate-400">
         @if (isset($customIcon))
             {{ $customIcon }}
         @else

@@ -29,7 +29,7 @@
                 :href="auth()->user()->can('viewAny', \Shagalni\Shared\Models\User::class) ? route('users.index') : null"
             >
                 <x-slot:delta>
-                    <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">
                         +{{ number_format($activity['new_users']) }} {{ __('this month') }}
                     </span>
                 </x-slot:delta>
@@ -42,7 +42,7 @@
                 :href="auth()->user()->can('viewAny', \Shagalni\Shared\Models\Company::class) ? route('companies.index') : null"
             >
                 <x-slot:delta>
-                    <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">
                         +{{ number_format($activity['company_registrations']) }} {{ __('this month') }}
                     </span>
                 </x-slot:delta>
@@ -55,7 +55,7 @@
                 :href="auth()->user()->can('viewAny', \Shagalni\Shared\Models\JobVacancy::class) ? route('jobs.index') : null"
             >
                 <x-slot:delta>
-                    <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">
                         +{{ number_format($activity['jobs_published']) }} {{ __('this month') }}
                     </span>
                 </x-slot:delta>
@@ -68,7 +68,7 @@
                 :accent="true"
             >
                 <x-slot:delta>
-                    <span class="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-950/40 dark:text-indigo-300">
+                    <span class="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:border-indigo-500/20 dark:bg-indigo-500/10 dark:text-indigo-400">
                         +{{ number_format($activity['applications_submitted']) }} {{ __('this month') }}
                     </span>
                 </x-slot:delta>
@@ -84,7 +84,7 @@
                 :description="__('Candidate applications submitted over the rolling 30-day window.')"
             >
                 <x-slot:actions>
-                    <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
                         {{ __('Last 30 days') }}
                     </span>
                 </x-slot:actions>
@@ -107,13 +107,13 @@
 
                 <x-slot:footer>
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400">
                             <span>{{ __('Acceptance') }}</span>
                             <span class="font-semibold tabular-nums">
                                 {{ $totals['acceptance_rate'] === null ? '—' : $totals['acceptance_rate'] . '%' }}
                             </span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 dark:border-red-800/50 dark:bg-red-950/40 dark:text-red-300">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400">
                             <span>{{ __('Rejection') }}</span>
                             <span class="font-semibold tabular-nums">
                                 {{ $totals['rejection_rate'] === null ? '—' : $totals['rejection_rate'] . '%' }}
@@ -141,7 +141,7 @@
                         @if ($pendingCompanyApprovals > 0 && \Illuminate\Support\Facades\Route::has('companies.index'))
                             <li class="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
                                 <div class="flex min-w-0 items-center gap-3">
-                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-300">
+                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400">
                                         <flux:icon.building-office-2 class="size-4" />
                                     </span>
                                     <div class="min-w-0">
@@ -165,7 +165,7 @@
                         @if ($pendingChangeRequests > 0 && \Illuminate\Support\Facades\Route::has('company-change-requests.index'))
                             <li class="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
                                 <div class="flex min-w-0 items-center gap-3">
-                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-300">
+                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400">
                                         <flux:icon.clipboard-document-check class="size-4" />
                                     </span>
                                     <div class="min-w-0">
@@ -189,7 +189,7 @@
                         @if ($failedAiAnalyses > 0 && \Illuminate\Support\Facades\Route::has('ai-analyses.failed'))
                             <li class="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
                                 <div class="flex min-w-0 items-center gap-3">
-                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700 dark:border-red-800/50 dark:bg-red-950/40 dark:text-red-300">
+                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400">
                                         <flux:icon.exclamation-triangle class="size-4" />
                                     </span>
                                     <div class="min-w-0">

@@ -46,7 +46,7 @@
                 <div class="divide-y divide-slate-100 dark:divide-slate-800">
                     @foreach (['active' => __('Active'), 'closed' => __('Closed'), 'archived' => __('Archived')] as $key => $label)
                         <a href="{{ route('jobs.index', ['status' => $key]) }}" class="flex items-center justify-between px-5 py-4 text-sm hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                            <span class="text-slate-600 dark:text-slate-300">{{ $label }}</span>
+                            <span class="text-slate-600 dark:text-slate-400">{{ $label }}</span>
                             <span class="font-semibold tabular-nums text-slate-900 dark:text-white">{{ number_format($jobStats[$key]) }}</span>
                         </a>
                     @endforeach

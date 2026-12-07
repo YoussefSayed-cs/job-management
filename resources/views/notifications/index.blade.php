@@ -17,15 +17,15 @@
             <x-ui.card :padding="false">
                 <div class="divide-y divide-slate-100 dark:divide-slate-800">
                     @foreach ($notifications as $notification)
-                        <div class="flex items-start gap-3 px-5 py-4 @if (is_null($notification->read_at)) bg-indigo-50/40 dark:bg-indigo-950/10 @endif">
-                            <span class="relative mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        <div class="flex items-start gap-3 px-5 py-4 @if (is_null($notification->read_at)) bg-indigo-50/40 dark:bg-indigo-500/10 @endif">
+                            <span class="relative mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
                                 @if (\Illuminate\Support\Str::contains($notification->type, 'Application'))<flux:icon.document-text class="size-5" />
                                 @elseif (\Illuminate\Support\Str::contains($notification->type, 'Company'))<flux:icon.building-office class="size-5" />
                                 @else<flux:icon.bell class="size-5" />@endif
                                 @if (is_null($notification->read_at))<span class="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-indigo-600 ring-2 ring-white dark:ring-slate-900" aria-label="{{ __('Unread') }}"></span>@endif
                             </span>
                             <div class="min-w-0 flex-1">
-                                <p class="text-sm @if (is_null($notification->read_at)) font-semibold text-slate-900 dark:text-white @else text-slate-700 dark:text-slate-300 @endif">{{ $notification->data['message'] ?? \Illuminate\Support\Str::headline($notification->type) }}</p>
+                                <p class="text-sm @if (is_null($notification->read_at)) font-semibold text-slate-900 dark:text-white @else text-slate-700 dark:text-slate-400 @endif">{{ $notification->data['message'] ?? \Illuminate\Support\Str::headline($notification->type) }}</p>
                                 @if (!empty($notification->data['job_title']))<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ $notification->data['job_title'] }}</p>@endif
                                 <div class="mt-2 flex flex-wrap items-center gap-3">
                                     <time class="text-xs text-slate-500 dark:text-slate-400" datetime="{{ $notification->created_at->toAtomString() }}">{{ $notification->created_at->diffForHumans() }}</time>

@@ -51,18 +51,23 @@
                 x-show="open"
                 x-transition.opacity.duration.150ms
                 x-on:click="open = false"
-                class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
+                class="fixed inset-0 bg-black/60 backdrop-blur-sm"
             ></div>
 
             {{-- Panel --}}
             <div
                 x-show="open"
-                x-transition.scale.95.duration.150ms
-                class="relative z-10 w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                class="app-motion-fade relative z-10 w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900"
             >
                 <div class="flex items-start gap-3">
                     @if ($danger)
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-600 dark:border-red-800/50 dark:bg-red-950/50 dark:text-red-400">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full border border-red-200 bg-red-50 text-red-600 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400">
                             <flux:icon.exclamation-triangle class="size-5" />
                         </span>
                     @endif
@@ -127,7 +132,7 @@
                         <button
                             type="button"
                             x-on:click="open = false"
-                            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:ring-offset-slate-900"
                         >
                             {{ $cancelLabel }}
                         </button>

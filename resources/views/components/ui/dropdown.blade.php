@@ -28,15 +28,15 @@
     <div
         x-show="open"
         x-cloak
-        x-transition:enter="transition ease-out duration-100"
+        x-transition:enter="transition ease-out duration-200"
         x-transition:enter-start="opacity-0 scale-95"
         x-transition:enter-end="opacity-100 scale-100"
-        x-transition:leave="transition ease-in duration-75"
+        x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 scale-100"
         x-transition:leave-end="opacity-0 scale-95"
         role="menu"
         @class([
-            'absolute z-30 mt-1.5 min-w-44 rounded-xl border border-slate-200 bg-white p-1.5 text-sm shadow-lg dark:border-slate-700 dark:bg-slate-900',
+            'app-motion-fade absolute z-30 min-w-44 rounded-xl border border-slate-200 bg-white p-1.5 text-sm shadow-lg dark:border-slate-700 dark:bg-slate-800',
             'right-0 origin-top-right' => $align === 'right',
             'left-0 origin-top-left' => $align === 'left',
         ])

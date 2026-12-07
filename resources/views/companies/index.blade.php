@@ -101,7 +101,7 @@
                                 </div>
                             </td>
 
-                            <td class="px-5 py-3 text-slate-700 dark:text-slate-300">
+                            <td class="px-5 py-3 text-slate-700 dark:text-slate-400">
                                 {{ $company->industry ?: '—' }}
                             </td>
 
@@ -130,7 +130,7 @@
                                 @endif
                             </td>
 
-                            <td class="px-5 py-3 font-medium tabular-nums text-slate-700 dark:text-slate-300">
+                            <td class="px-5 py-3 font-medium tabular-nums text-slate-700 dark:text-slate-400">
                                 {{ number_format($company->job_vacancies_count ?? 0) }}
                             </td>
 
@@ -141,7 +141,7 @@
                                             <form method="POST" action="{{ route('companies.approve', $company) }}">
                                                 @csrf
                                                 <button type="submit"
-                                                    class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70">
+                                                    class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20">
                                                     {{ __('Approve') }}
                                                 </button>
                                             </form>
@@ -156,7 +156,7 @@
                                         <button type="button"
                                             x-data
                                             x-on:click="$dispatch('open-confirm-modal', 'reject-company-{{ $company->id }}')"
-                                            class="inline-flex items-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70">
+                                            class="inline-flex items-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20">
                                             {{ __('Reject') }}
                                         </button>
                                     @endif

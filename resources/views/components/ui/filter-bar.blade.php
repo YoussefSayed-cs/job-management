@@ -4,7 +4,7 @@
     'resetUrl' => null,
 ])
 
-<div {{ $attributes->merge(['class' => 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900']) }}>
+<div {{ $attributes->merge(['class' => 'app-surface rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900']) }}>
     <form @if ($action) action="{{ $action }}" @endif method="{{ strtoupper($method) === 'GET' ? 'GET' : 'POST' }}"
         class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         @if (!in_array(strtoupper($method), ['GET', 'POST']))

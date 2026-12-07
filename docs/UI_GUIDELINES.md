@@ -46,10 +46,11 @@ Every portal page must use the exact same type scale:
   - `inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:hover:bg-indigo-600`
 - **Secondary button**: White + Border
   - `inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700`
-- **Table row actions (Approve / Reject / Suspend / Archive)**: **SOFT** buttons only (light background + colored text + border).
-  - Approve (emerald): `border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70`
-  - Reject / Suspend (red): `border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70`
-  - Warn / Archive (amber): `border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70`
+- **Table row actions (Approve / Reject / Suspend / Archive)**: **SOFT** buttons only (light background + colored text + border). Company change-request approval uses the brand Indigo tone so it feels like part of the main admin workflow; approved status badges remain Emerald.
+  - Company change request Approve (indigo): `border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/20 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/15`
+  - Approve (emerald): `border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/15`
+  - Reject / Suspend (red): `border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/15`
+  - Warn / Archive (amber): `border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/15`
 - **Solid red button** (`bg-red-600 hover:bg-red-700 text-white`):
   - **ONLY** used inside confirmation modals (`<x-ui.confirm-modal variant="danger">`). Never use solid red buttons directly in page headers or table rows.
 
@@ -124,3 +125,22 @@ All status badges are pill-shaped (`rounded-full`), `text-xs font-medium`, and r
 | `<x-ui.toast>` | Flash notification banner/toast | `type`, `message`, auto-dismisses after `4000ms` via Alpine |
 | `<x-ui.avatar>` | User/company avatar | `src`, `name`, `size` (`sm`\|`md`\|`lg`), initials fallback |
 | `<x-ui.dropdown>` | Row actions (`...`) menu | `align` (`right`\|`left`), `trigger` slot, default menu items slot |
+
+## 7. Dark mode
+
+Use Flux's existing `flux.appearance` setting for Light / Dark / System. The inline theme bootstrap in `partials/head.blade.php` applies the class before styles paint and follows the operating system while System is selected. Dark mode sets `color-scheme: dark` for native controls.
+
+| Layer | Token |
+| --- | --- |
+| Page | `slate-950` (`#0A1120`) |
+| Cards and sidebar | `slate-900` (`#111B2E`) |
+| Raised surfaces (menus, modals, table headers, controls) | `slate-800` (`#1B2940`) |
+| Borders | `slate-800` (`#1B2940`) subtle, `slate-700` (`#32445F`) on controls |
+| Text | `slate-100` (`#F1F5FB`) primary, `slate-400` (`#A9B9CE`) secondary, `slate-500` (`#8295AE`) muted |
+| Links and selected text | `indigo-400` |
+| Primary buttons | `indigo-500` with white text |
+| Selected surfaces | `indigo-500/10` |
+
+Dark mode remaps Tailwind Slate tokens inside `.dark`, keeping light mode unchanged while shifting the dark surfaces to a deep navy-indigo palette. Dark semantic badges and soft actions use a translucent semantic tint (`*-500/10`) with `*-400` text and an inset `*-500/20` ring. Tables use `slate-800/50` headers and hover, with `slate-800` dividers. Inputs use `slate-900` or `slate-800`, `slate-700` borders, `slate-500` placeholders, and an indigo focus ring with a surface-colored offset. Keep dark elevation visible through surface and border changes rather than bright shadows.
+
+Uploaded logos and avatars sit on a light plate so transparent artwork remains legible. Use `x-ui` components for portal surfaces and status treatment; do not use fixed chart colors when a chart must react to the active theme. Respect `prefers-reduced-motion`: remove translation, scale, counters, and chart drawing while retaining a brief fade. Keep keyboard focus visible and mobile controls at least 44px tall. Interactive transitions should usually take 150–250ms; dashboard counters use 600ms when motion is allowed.

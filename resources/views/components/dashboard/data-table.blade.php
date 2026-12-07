@@ -6,7 +6,7 @@
     'viewAllText' => null,
 ])
 
-<div {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-indigo-200 hover:shadow-sm motion-reduce:transition-none dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-900/70']) }}>
+<div {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-[border-color,box-shadow,background-color] duration-200 hover:border-indigo-200 hover:shadow-sm motion-reduce:transition-none dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40']) }}>
     @if (isset($header))
         <div class="border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
             {{ $header }}
@@ -50,7 +50,7 @@
                 </thead>
             @endif
 
-            <tbody class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800/60 dark:text-slate-300">
+            <tbody class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800/60 dark:text-slate-400">
                 {{ $slot }}
             </tbody>
         </table>

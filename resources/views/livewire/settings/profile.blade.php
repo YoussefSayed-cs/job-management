@@ -15,7 +15,7 @@
                         class="hidden"
                     >
 
-                    <div class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-sm font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    <div class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-sm font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                         @if ($profilePicture?->isPreviewable())
                             <img src="{{ $profilePicture->temporaryUrl() }}" alt="Profile picture preview" class="size-full object-cover">
                         @elseif ($user->profile_picture_url)
@@ -34,8 +34,8 @@
 
                             <span @class([
                                 'inline-flex w-fit shrink-0 items-center rounded-full border px-2.5 py-1 text-xs font-medium',
-                                'border-slate-200 text-emerald-700 dark:border-slate-700 dark:text-emerald-300' => ! $this->hasUnverifiedEmail,
-                                'border-slate-200 text-amber-700 dark:border-slate-700 dark:text-amber-300' => $this->hasUnverifiedEmail,
+                                'border-slate-200 text-emerald-700 dark:border-slate-700 dark:text-emerald-400' => ! $this->hasUnverifiedEmail,
+                                'border-slate-200 text-amber-700 dark:border-slate-700 dark:text-amber-400' => $this->hasUnverifiedEmail,
                             ])>
                                 {{ $this->hasUnverifiedEmail ? __('Email not verified') : __('Email verified') }}
                             </span>
@@ -91,8 +91,8 @@
                             <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
 
                             @if ($this->hasUnverifiedEmail)
-                                <div class="flex flex-col gap-3 rounded-xl border border-amber-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-amber-900">
-                                    <p class="text-sm font-medium text-amber-800 dark:text-amber-300">
+                                <div class="flex flex-col gap-3 rounded-xl border border-amber-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-amber-500/20">
+                                    <p class="text-sm font-medium text-amber-800 dark:text-amber-400">
                                         {{ __('Your email address is unverified.') }}
                                     </p>
                                     <flux:button variant="ghost" size="sm" class="!text-amber-800 dark:!text-amber-300" wire:click="resendVerificationNotification">
