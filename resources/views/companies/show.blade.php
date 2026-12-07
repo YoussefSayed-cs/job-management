@@ -6,14 +6,21 @@
 
 <x-jobs.layout :title="$company->name">
     <div class="space-y-6">
-        <x-jobs.page-heading :title="$company->name" description="Company details and registration review.">
-            <x-slot:action>
-                <a href="{{ route('companies.index') }}"
-                    class="text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300">
-                    ← Back to companies
+        <x-ui.page-header
+            :title="$company->name"
+            :description="__('Company details and registration review.')"
+            :breadcrumbs="[
+                ['label' => __('Companies'), 'url' => route('companies.index')],
+                ['label' => $company->name],
+            ]"
+        >
+            <x-slot:actions>
+                <a href="{{ route('companies.index') }}" wire:navigate
+                    class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                    ← {{ __('Back to companies') }}
                 </a>
-            </x-slot:action>
-        </x-jobs.page-heading>
+            </x-slot:actions>
+        </x-ui.page-header>
 
         @if ($errors->has('company'))
             <div role="alert"

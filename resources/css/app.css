@@ -381,6 +381,7 @@ select:focus[data-flux-control] {
 }
 
 .app-nav-item {
+    position: relative;
     height: 2.375rem;
     border: 1px solid transparent;
     border-radius: 0.5rem;

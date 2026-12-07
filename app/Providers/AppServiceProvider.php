@@ -9,11 +9,14 @@ use App\Policies\CompanyPolicy;
 use App\Policies\JobCategoryPolicy;
 use App\Policies\JobPolicy;
 use App\Policies\UserPolicy;
+use App\View\Composers\SidebarBadgeComposer;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Shagalni\Shared\Models\AiAnalysis;
@@ -57,6 +60,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Company::class, CompanyPolicy::class);
         Gate::policy(CompanyChangeRequest::class, CompanyChangeRequestPolicy::class);
+
+        Paginator::defaultView('vendor.pagination.tailwind');
+        View::composer('layouts.app.sidebar', SidebarBadgeComposer::class);
 
         $this->configureDefaults();
     }
