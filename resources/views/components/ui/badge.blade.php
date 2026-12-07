@@ -18,6 +18,7 @@
         ],
         'company' => [
             'pending_approval' => ['amber', __('Pending Approval')],
+            'pending' => ['amber', __('Pending')],
             'approved' => ['emerald', __('Approved')],
             'rejected' => ['red', __('Rejected')],
         ],

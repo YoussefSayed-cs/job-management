@@ -1,143 +1,183 @@
-<x-jobs.layout title="Company Change Requests">
-    <h1 class="mb-6 text-2xl font-bold text-gray-900">
-        Company Change Requests
-    </h1>
+<x-jobs.layout :title="__('Company Change Requests')">
+    @php
+        $tabs = [
+            \Shagalni\Shared\Enums\ChangeRequestStatus::Pending->value => __('Pending'),
+            \Shagalni\Shared\Enums\ChangeRequestStatus::Approved->value => __('Approved'),
+            \Shagalni\Shared\Enums\ChangeRequestStatus::Rejected->value => __('Rejected'),
+        ];
+    @endphp
 
-    @if (session('success'))
-        <div class="mb-4 rounded-lg bg-green-100 p-4 text-green-800">
-            {{ session('success') }}
-        </div>
-    @endif
+    <div class="flex flex-col gap-6">
+        <x-ui.page-header
+            :title="__('Company Change Requests')"
+            :description="__('Review requested updates to approved company names and industries.')"
+        />
 
-    @if ($errors->any())
-        <div class="mb-4 rounded-lg bg-red-100 p-4 text-red-800">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
+        @if ($errors->any())
+            <div role="alert"
+                class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 dark:border-red-800/50 dark:bg-red-950/50 dark:text-red-200">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
+        {{-- Status Tabs with counts --}}
+        <nav aria-label="{{ __('Change request status') }}" class="flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-slate-800">
+            @foreach ($tabs as $statusValue => $tabLabel)
+                @php
+                    $isActive = $selectedStatus === $statusValue;
+                    $count = (int) ($statusCounts[$statusValue] ?? 0);
+                @endphp
+                <a href="{{ route('company-change-requests.index', ['status' => $statusValue]) }}" wire:navigate
+                    @class([
+                        'relative inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors',
+                        'text-indigo-600 dark:text-indigo-400' => $isActive,
+                        'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200' => !$isActive,
+                    ])>
+                    <span>{{ $tabLabel }}</span>
+                    <span @class([
+                        'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
+                        'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' => $isActive,
+                        'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' => !$isActive,
+                    ])>
+                        {{ number_format($count) }}
+                    </span>
+                    @if ($isActive)
+                        <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-0.5 bg-indigo-600 dark:bg-indigo-400"></span>
+                    @endif
+                </a>
             @endforeach
-        </div>
-    @endif
+        </nav>
 
-    <form method="GET" action="{{ route('company-change-requests.index') }}" class="mb-6 flex items-center gap-3">
+        {{-- Requests list --}}
+        @if ($changeRequests->isEmpty())
+            <x-ui.card>
+                <x-ui.empty-state
+                    icon="clipboard-document-check"
+                    :title="__('No change requests found')"
+                    :text="__('There are no :status company change requests to display.', ['status' => $selectedStatus === 'all' ? '' : $selectedStatus])"
+                />
+            </x-ui.card>
+        @else
+            <div class="space-y-4">
+                @foreach ($changeRequests as $changeRequest)
+                    @php
+                        $company = $changeRequest->company;
+                        $logoUrl = $company->logo ? asset('storage/' . $company->logo) : null;
+                        $nameChanged = filled($changeRequest->new_name) && $changeRequest->new_name !== $company->name;
+                        $industryChanged = filled($changeRequest->new_industry) && $changeRequest->new_industry !== $company->industry;
+                        $isPending = $changeRequest->status === \Shagalni\Shared\Enums\ChangeRequestStatus::Pending;
+                    @endphp
 
-        <label for="status">Filter by status:</label>
-
-        <select name="status" id="status" onchange="this.form.submit()" class="rounded-lg border-gray-300">
-
-            <option value="pending" @selected($selectedStatus === 'pending')>
-                Pending
-            </option>
-
-            <option value="approved" @selected($selectedStatus === 'approved')>
-                Approved
-            </option>
-
-            <option value="rejected" @selected($selectedStatus === 'rejected')>
-                Rejected
-            </option>
-
-            <option value="all" @selected($selectedStatus === 'all')>
-                All
-            </option>
-        </select>
-    </form>
-
-    <div class="overflow-x-auto rounded-lg border">
-        <table class="w-full text-sm text-left">
-            <thead class="bg-gray-100">
-                <tr>
-                    <th class="p-3">Company</th>
-                    <th class="p-3">Owner</th>
-                    <th class="p-3">Current Name</th>
-                    <th class="p-3">Proposed Name</th>
-                    <th class="p-3">Current Industry</th>
-                    <th class="p-3">Proposed Industry</th>
-                    <th class="p-3">Submitted At</th>
-                    <th class="p-3">Status</th>
-                    <th class="p-3">Actions</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse ($changeRequests as $changeRequest)
-                    <tr class="border-t">
-                        <td class="p-3">
-                            {{ $changeRequest->company->name }}
-                        </td>
-
-                        <td class="p-3">
-                            {{ $changeRequest->company->owner->full_name ?? 'N/A' }}
-                        </td>
-
-                        <td class="p-3">
-                            {{ $changeRequest->company->name }}
-                        </td>
-
-                        <td class="p-3">
-                            {{ $changeRequest->new_name ?? '—' }}
-                        </td>
-
-                        <td class="p-3">
-                            {{ $changeRequest->company->industry }}
-                        </td>
-
-                        <td class="p-3">
-                            {{ $changeRequest->new_industry ?? '—' }}
-                        </td>
-
-                        <td class="p-3">
-                            {{ $changeRequest->created_at->format('Y-m-d H:i') }}
-                        </td>
-
-                        <td class="p-3">
-                            {{ ucfirst($changeRequest->status->value) }}
-                        </td>
-
-                        <td class="p-3">
-                            @if ($changeRequest->status === \Shagalni\Shared\Enums\ChangeRequestStatus::Pending)
-                                <div class="flex gap-2">
-                                    <form method="POST" action="{{ route('company-change-requests.approve', $changeRequest) }}"
-                                        onsubmit="return confirm('Approve this change request?')">
-                                        @csrf
-
-                                        <button type="submit" class="rounded bg-green-600 px-3 py-2 text-white">
-                                            Approve
-                                        </button>
-                                    </form>
-
-                                    <form method="POST" action="{{ route('company-change-requests.reject', $changeRequest) }}"
-                                        onsubmit="return confirm('Reject this change request?')">
-                                        @csrf
-
-                                        <button type="submit" class="rounded bg-red-600 px-3 py-2 text-white">
-                                            Reject
-                                        </button>
-                                    </form>
+                    <x-ui.card>
+                        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="min-w-0 flex-1 space-y-3">
+                                {{-- Company + Owner + Status --}}
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <x-ui.avatar :src="$logoUrl" :name="$company->name" size="sm" />
+                                    <div class="min-w-0">
+                                        <a href="{{ route('companies.show', $company) }}" wire:navigate
+                                            class="font-semibold text-slate-900 transition hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400">
+                                            {{ $company->name }}
+                                        </a>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                                            {{ __('Owner: :name', ['name' => $company->owner->full_name ?? 'N/A']) }}
+                                            · {{ __('Submitted :date', ['date' => $changeRequest->created_at->format('M j, Y H:i')]) }}
+                                        </p>
+                                    </div>
+                                    <x-ui.badge type="company" :status="$changeRequest->status" />
                                 </div>
-                            @else
-                                <div>
-                                    <p>Reviewed by:
-                                        {{ $changeRequest->reviewer->full_name ?? 'N/A' }}
-                                    </p>
 
-                                    <p>
-                                        {{ $changeRequest->reviewed_at?->format('Y-m-d H:i') ?? '—' }}
-                                    </p>
+                                {{-- Field Diffs (only changed fields) --}}
+                                <div class="grid gap-2 rounded-lg border border-slate-100 bg-slate-50/70 p-3 text-sm dark:border-slate-800 dark:bg-slate-950/30">
+                                    @if ($nameChanged)
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="w-20 shrink-0 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                                {{ __('Name') }}
+                                            </span>
+                                            <span class="text-slate-400 line-through dark:text-slate-500">
+                                                {{ $company->name }}
+                                            </span>
+                                            <flux:icon.arrow-right class="size-3.5 shrink-0 text-slate-400" />
+                                            <span class="font-semibold text-slate-900 dark:text-white">
+                                                {{ $changeRequest->new_name }}
+                                            </span>
+                                        </div>
+                                    @endif
+
+                                    @if ($industryChanged)
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="w-20 shrink-0 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                                {{ __('Industry') }}
+                                            </span>
+                                            <span class="text-slate-400 line-through dark:text-slate-500">
+                                                {{ $company->industry ?: '—' }}
+                                            </span>
+                                            <flux:icon.arrow-right class="size-3.5 shrink-0 text-slate-400" />
+                                            <span class="font-semibold text-slate-900 dark:text-white">
+                                                {{ $changeRequest->new_industry }}
+                                            </span>
+                                        </div>
+                                    @endif
                                 </div>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="9" class="p-6 text-center text-gray-500">
-                            No change requests found.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                            </div>
+
+                            {{-- Actions or Review Metadata --}}
+                            <div class="flex shrink-0 items-center gap-2.5">
+                                @if ($isPending)
+                                    <button type="button"
+                                        x-data
+                                        x-on:click="$dispatch('open-confirm-modal', 'approve-change-request-{{ $changeRequest->id }}')"
+                                        class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70">
+                                        {{ __('Approve') }}
+                                    </button>
+
+                                    <button type="button"
+                                        x-data
+                                        x-on:click="$dispatch('open-confirm-modal', 'reject-change-request-{{ $changeRequest->id }}')"
+                                        class="inline-flex items-center rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70">
+                                        {{ __('Reject') }}
+                                    </button>
+                                @else
+                                    <div class="text-right text-xs text-slate-500 dark:text-slate-400">
+                                        <p>{{ __('Reviewed by :name', ['name' => $changeRequest->reviewer->full_name ?? 'N/A']) }}</p>
+                                        <p>{{ $changeRequest->reviewed_at?->format('M j, Y H:i') ?? '—' }}</p>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    </x-ui.card>
+                @endforeach
+            </div>
+
+            @if ($changeRequests->hasPages())
+                <div class="pt-2">
+                    {{ $changeRequests->links() }}
+                </div>
+            @endif
+        @endif
     </div>
 
-    <div class="mt-6">
-        {{ $changeRequests->links() }}
-    </div>
+    {{-- Confirm Modals for Approve & Reject --}}
+    @foreach ($changeRequests as $changeRequest)
+        @if ($changeRequest->status === \Shagalni\Shared\Enums\ChangeRequestStatus::Pending)
+            <x-ui.confirm-modal
+                name="approve-change-request-{{ $changeRequest->id }}"
+                :title="__('Approve change request')"
+                :message="__('Apply these profile changes to :company immediately?', ['company' => $changeRequest->company->name])"
+                :confirm-label="__('Approve changes')"
+                :form-action="route('company-change-requests.approve', $changeRequest)"
+            />
+
+            <x-ui.confirm-modal
+                name="reject-change-request-{{ $changeRequest->id }}"
+                :title="__('Reject change request')"
+                :message="__('Reject the proposed changes for :company?', ['company' => $changeRequest->company->name])"
+                :confirm-label="__('Reject changes')"
+                :danger="true"
+                :form-action="route('company-change-requests.reject', $changeRequest)"
+            />
+        @endif
+    @endforeach
 </x-jobs.layout>

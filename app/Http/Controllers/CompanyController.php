@@ -13,7 +13,7 @@ class CompanyController extends Controller
     {
         $filters = $request->validated();
 
-        $companies = Company::query()->with('owner')
+        $companies = Company::query()->with('owner')->withCount('jobVacancies')
             ->when($filters['search'] ?? null, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
                     $query->whereEscapedLike('name', $search)

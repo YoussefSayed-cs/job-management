@@ -8,38 +8,38 @@
     $statusMeta = [
         'pending' => [
             'label' => __('Pending'),
-            'bar' => 'bg-indigo-200 dark:bg-indigo-300',
-            'dot' => 'bg-indigo-300 dark:bg-indigo-300',
+            'bar' => 'bg-slate-400 dark:bg-slate-500',
+            'dot' => 'bg-slate-400',
         ],
         'under_review' => [
             'label' => __('Under Review'),
-            'bar' => 'bg-indigo-300 dark:bg-indigo-400',
-            'dot' => 'bg-indigo-400 dark:bg-indigo-400',
+            'bar' => 'bg-sky-500 dark:bg-sky-400',
+            'dot' => 'bg-sky-500',
         ],
         'shortlisted' => [
             'label' => __('Shortlisted'),
-            'bar' => 'bg-indigo-400 dark:bg-indigo-500',
-            'dot' => 'bg-indigo-500 dark:bg-indigo-500',
+            'bar' => 'bg-indigo-500 dark:bg-indigo-400',
+            'dot' => 'bg-indigo-500',
         ],
         'interview' => [
             'label' => __('Interview'),
-            'bar' => 'bg-indigo-600 dark:bg-indigo-700',
-            'dot' => 'bg-indigo-600 dark:bg-indigo-600',
+            'bar' => 'bg-amber-500 dark:bg-amber-400',
+            'dot' => 'bg-amber-500',
         ],
         'accepted' => [
             'label' => __('Accepted'),
-            'bar' => 'bg-indigo-800 dark:bg-indigo-700',
-            'dot' => 'bg-indigo-800 dark:bg-indigo-700',
+            'bar' => 'bg-emerald-500 dark:bg-emerald-400',
+            'dot' => 'bg-emerald-500',
         ],
         'rejected' => [
             'label' => __('Rejected'),
-            'bar' => 'bg-rose-500 dark:bg-rose-600',
-            'dot' => 'bg-rose-500',
+            'bar' => 'bg-red-500 dark:bg-red-400',
+            'dot' => 'bg-red-500',
         ],
         'withdrawn' => [
             'label' => __('Withdrawn'),
-            'bar' => 'bg-slate-400 dark:bg-slate-500',
-            'dot' => 'bg-slate-400',
+            'bar' => 'bg-gray-400 dark:bg-gray-500',
+            'dot' => 'bg-gray-400',
         ],
     ];
 @endphp
@@ -63,19 +63,23 @@
             @endforeach
         </div>
 
-        {{-- Full status names and their share of the pipeline --}}
-        <div class="flex flex-col gap-2">
+        {{-- Aligned legend columns (status, count, %) --}}
+        <div class="grid grid-cols-[1fr_4.5rem_3.5rem] items-center gap-x-3 gap-y-2 text-xs">
+            <span class="font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">{{ __('Status') }}</span>
+            <span class="text-right font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">{{ __('Count') }}</span>
+            <span class="text-right font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">{{ __('%') }}</span>
+
             @foreach ($statusMeta as $key => $meta)
                 @php
                     $count = $distribution[$key] ?? 0;
                     $pct = $total > 0 ? round(($count / $total) * 100, 1) : 0;
                 @endphp
-                <div class="flex items-center gap-2.5 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
                     <span class="size-2 shrink-0 rounded-full {{ $meta['dot'] }}"></span>
-                    <span class="min-w-0 flex-1 text-slate-600 dark:text-slate-400">{{ $meta['label'] }}</span>
-                    <span class="min-w-10 text-right font-medium tabular-nums text-slate-900 dark:text-white">{{ number_format($count) }}</span>
-                    <span class="w-12 text-right tabular-nums text-slate-500 dark:text-slate-400">{{ $pct }}%</span>
+                    <span class="truncate text-slate-700 dark:text-slate-300">{{ $meta['label'] }}</span>
                 </div>
+                <span class="text-right font-medium tabular-nums text-slate-900 dark:text-white">{{ number_format($count) }}</span>
+                <span class="text-right tabular-nums text-slate-500 dark:text-slate-400">{{ $pct }}%</span>
             @endforeach
         </div>
     @else

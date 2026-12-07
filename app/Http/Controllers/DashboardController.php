@@ -6,7 +6,13 @@ use App\Services\AnalyticsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
+use Shagalni\Shared\Enums\AiAnalysisStatus;
+use Shagalni\Shared\Enums\ChangeRequestStatus;
+use Shagalni\Shared\Enums\RegistrationStatus;
 use Shagalni\Shared\Enums\UserRole;
+use Shagalni\Shared\Models\AiAnalysis;
+use Shagalni\Shared\Models\Company;
+use Shagalni\Shared\Models\CompanyChangeRequest;
 
 class DashboardController extends Controller
 {
@@ -26,6 +32,14 @@ class DashboardController extends Controller
     {
         $daily = $analytics->dailyApplications();
         $topCompanies = $analytics->topCompaniesByApplications();
+        $topCompanyNames = array_column($topCompanies, 'name');
+        $topCompanyLogos = empty($topCompanyNames)
+            ? []
+            : Company::query()
+                ->whereIn('name', $topCompanyNames)
+                ->pluck('logo', 'name')
+                ->map(fn (?string $logo) => $logo ? asset('storage/'.$logo) : null)
+                ->all();
 
         return view('analytics.admin', [
             'totals' => $analytics->platformTotals(),
@@ -36,8 +50,14 @@ class DashboardController extends Controller
                 array_keys($daily),
             ),
             'dailyValues' => array_values($daily),
-            'topCompanyNames' => array_column($topCompanies, 'name'),
+            'topCompanyNames' => $topCompanyNames,
             'topCompanyValues' => array_column($topCompanies, 'applications'),
+            'topCompanyLogos' => $topCompanyLogos,
+            'attentionCounts' => [
+                'pending_approval' => Company::where('registration_status', RegistrationStatus::PendingApproval)->count(),
+                'pending_change_requests' => CompanyChangeRequest::where('status', ChangeRequestStatus::Pending)->count(),
+                'failed_ai_analyses' => AiAnalysis::where('status', AiAnalysisStatus::Failed)->count(),
+            ],
         ]);
     }
 }

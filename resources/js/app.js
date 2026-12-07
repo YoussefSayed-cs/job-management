@@ -59,8 +59,8 @@ function buildChart(canvas) {
         dataset.tension = 0.35;
         dataset.borderCapStyle = 'round';
         dataset.borderJoinStyle = 'round';
-        dataset.pointRadius = 0;
-        dataset.pointHoverRadius = 0;
+        dataset.pointRadius = 2.5;
+        dataset.pointHoverRadius = 4;
         dataset.pointHitRadius = 8;
     } else {
         dataset.backgroundColor = colors[0] + (dark ? 'D9' : 'E0');

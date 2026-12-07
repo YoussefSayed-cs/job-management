@@ -42,9 +42,16 @@ class CompanyChangeRequestReviewController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $statusCounts = CompanyChangeRequest::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->all();
+
         return view('companies.change-requests.admin-index', [
             'changeRequests' => $changeRequests,
             'selectedStatus' => $status?->value ?? 'all',
+            'statusCounts' => $statusCounts,
         ]);
     }
 
