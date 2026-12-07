@@ -221,7 +221,7 @@ it('shows the retry button to the owner only for failed analyses', function () {
         ->get(route('applications.show', $pendingApplication))
         ->assertOk()
         ->assertDontSee('Retry analysis')
-        ->assertSee('The analysis is in progress. Refresh the page in a moment.');
+        ->assertSee('Analysis not available yet');
 
     $completedApplication = makeApplicationFor($owner);
     AiAnalysis::create([
@@ -234,7 +234,7 @@ it('shows the retry button to the owner only for failed analyses', function () {
         ->get(route('applications.show', $completedApplication))
         ->assertOk()
         ->assertDontSee('Retry analysis')
-        ->assertDontSee('The analysis is in progress. Refresh the page in a moment.');
+        ->assertDontSee('Analysis not available yet');
 });
 
 it('paginates failed analyses with one row on page two when there are sixteen', function () {

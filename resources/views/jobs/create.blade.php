@@ -1,14 +1,1 @@
-<x-jobs.layout title="Create Job">
-    <div class="mx-auto max-w-4xl space-y-6">
-
-        <x-jobs.page-heading title="Create Job" description="Create and publish a new vacancy for your company." />
-
-        <form method="POST" action="{{ route('jobs.store') }}"
-            class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            @csrf
-
-            @include('jobs._form', ['job' => null])
-        </form>
-
-    </div>
-</x-jobs.layout>
+<x-jobs.layout title="Post a job"><div class="space-y-6"><x-ui.page-header :title="__('Post a job')" :description="__('Add a new role to your company’s hiring pipeline.')" :breadcrumbs="[['label' => __('Jobs'), 'url' => route('jobs.index')], ['label' => __('Post a job')]]" />@if ($errors->any())<div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300">{{ __('Please correct the errors below.') }}</div>@endif@include('jobs._form', ['job' => null])</div></x-jobs.layout>

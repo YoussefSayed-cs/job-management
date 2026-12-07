@@ -46,10 +46,10 @@ it('shows only sequential statuses and rejection for a pending application', fun
     $this->actingAs($owner)
         ->get(route('applications.show', $application))
         ->assertOk()
-        ->assertSee('<option value="under_review"', false)
-        ->assertSee('<option value="rejected"', false)
-        ->assertDontSee('<option value="interview"', false)
-        ->assertDontSee('<option value="withdrawn"', false);
+        ->assertSee('Move to Under Review')
+        ->assertSee('Reject')
+        ->assertDontSee('Move to Interview')
+        ->assertDontSee('Move to Withdrawn');
 });
 
 it('shows only message templates that match the currently valid next statuses', function () {
@@ -81,16 +81,15 @@ it('shows an owner the AI analysis for an application submitted to their company
     $this->actingAs($owner)
         ->get(route('applications.index'))
         ->assertOk()
-        ->assertSee('AI Analysis')
-        ->assertSee('Completed')
-        ->assertSee('Match score: 82%');
+        ->assertSee('AI match')
+        ->assertSee('82% match');
 
     $this->actingAs($owner)
         ->get(route('applications.show', $application))
         ->assertOk()
-        ->assertSee('AI Resume Analysis')
-        ->assertSee('Analysis Status')
-        ->assertSee('Match Score')
+        ->assertSee('AI Analysis')
+        ->assertSee('Strengths')
+        ->assertSee('Areas to improve')
         ->assertSee('82%')
         ->assertSee('Strong technical experience and relevant delivery history.');
 });

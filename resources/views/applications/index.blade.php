@@ -1,172 +1,33 @@
 <x-jobs.layout title="Applications">
-
-    <div class="space-y-8">
-
-        <x-jobs.page-heading title="Applications" description="Review applicants who applied to your company's jobs." />
-
-        <section
-            class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-
-            <form method="GET" action="{{ route('applications.index') }}" class="grid gap-4 sm:grid-cols-3">
-
-                <div>
-                    <label class="mb-2 block text-sm font-medium">Search</label>
-
-                    <input type="text" name="search" value="{{ $search }}" placeholder="Applicant or job title"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950">
-                </div>
-
-                <div>
-                    <label class="mb-2 block text-sm font-medium">Status</label>
-
-                    <select name="status"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950">
-
-                        <option value="">All statuses</option>
-
-                        @foreach ($statuses as $status)
-                            <option value="{{ $status->value }}" @selected($statusFilter === $status->value)>
-                                {{ \Illuminate\Support\Str::headline($status->value) }}
-                            </option>
-                        @endforeach
-
-                    </select>
-                </div>
-
-                <div class="flex items-end gap-2">
-                    <button type="submit"
-                        class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
-                        Filter
-                    </button>
-
-                    <a href="{{ route('applications.index') }}"
-                        class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold dark:border-slate-700">
-                        Reset
-                    </a>
-                </div>
-
-            </form>
-
-        </section>
-
-        <section
-            class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-
-
-            <div class="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
-                <h2 class="font-semibold">Aapplications</h2>
-                <p class="mt-1 text-sm text-slate-500">
-                    {{number_format($applications->total()) }} Aapplications found
-                </p>
-            </div>
-
-            <div class="overflow-x-auto">
-
-                <table class="w-full min-w-[750px] text-left text-sm">
-
-                    <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800">
-
-                        <tr>
-                            <th class="px-5 py-3">Applicant</th>
-                            <th class="px-5 py-3">Job</th>
-                            <th class="px-5 py-3">Submitted</th>
-                            <th class="px-5 py-3">Status</th>
-                            <th class="px-5 py-3">AI Analysis</th>
-                            <th class="px-5 py-3"></th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-
-                        @forelse ($applications as $application)
-
-                            <tr>
-
-                                <td class="px-5 py-4">
-
-                                    <div class="font-semibold">
-                                        {{ $application->user?->full_name ?? 'Unavailable' }}
-                                    </div>
-
-                                    <div class="mt-1 text-xs text-slate-500">
-                                        {{ $application->user?->email }}
-                                    </div>
-
-                                </td>
-
-                                <td class="px-5 py-4">
-
-                                    <div class="font-medium">
-                                        {{ $application->job_title }}
-                                    </div>
-
-                                    @if (!$application->job_vacancy_id)
-                                        <span class="mt-1 inline-block text-xs text-slate-500">
-                                            Historical application
-                                        </span>
-                                    @endif
-
-                                </td>
-
-                                <td class="px-5 py-4 text-slate-500">
-                                    {{ $application->submitted_at?->format('M j, Y') }}
-                                </td>
-
-                                <td class="px-5 py-4">
-                                    {{ \Illuminate\Support\Str::headline($application->status->value) }}
-                                </td>
-
-                                <td class="px-5 py-4">
-                                    @if ($application->aiAnalysis)
-                                        <div class="font-medium">
-                                            {{ \Illuminate\Support\Str::headline($application->aiAnalysis->status->value) }}
-                                        </div>
-
-                                        @if ($application->aiAnalysis->match_score !== null)
-                                            <div class="mt-1 text-xs text-slate-500">
-                                                Match score: {{ $application->aiAnalysis->match_score }}%
-                                            </div>
-                                        @endif
-                                    @else
-                                        <span class="text-slate-500">Not available</span>
-                                    @endif
-                                </td>
-
-                                <td class="px-5 py-4 text-right">
-
-                                    <a href="{{ route('applications.show', $application) }}"
-                                        class="font-semibold text-indigo-600 hover:text-indigo-800">
-                                        Review
-                                    </a>
-
-                                </td>
-
-                            </tr>
-
-                        @empty
-
-                            <tr>
-                                <td colspan="6" class="px-5 py-12 text-center text-slate-500">
-                                    No applications found.
-                                </td>
-                            </tr>
-
-                        @endforelse
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-            <div class="border-t border-slate-100 px-5 py-4 dark:border-slate-800">
-
-                {{ $applications->links() }}
-            </div>
-
-        </section>
-
+    <div class="space-y-6">
+        <x-ui.page-header :title="__('Applications')" :description="__('Review candidates who applied to your company’s jobs.')" />
+        <nav class="flex gap-2 overflow-x-auto pb-1" aria-label="{{ __('Application status filters') }}">
+            <a href="{{ route('applications.index', request()->except(['status', 'page'])) }}" @class(['shrink-0 rounded-lg border px-3.5 py-2 text-sm font-medium', !$statusFilter ? 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'])>{{ __('All') }} <span class="ml-1 text-xs">{{ array_sum($statusCounts->all()) }}</span></a>
+            @foreach ($statuses as $status)
+                <a href="{{ route('applications.index', array_merge(request()->except('page'), ['status' => $status->value])) }}" @class(['shrink-0 rounded-lg border px-3.5 py-2 text-sm font-medium', $statusFilter === $status->value ? 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300' : 'border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'])>{{ \Illuminate\Support\Str::headline($status->value) }} <span class="ml-1 text-xs">{{ $statusCounts[$status->value] ?? 0 }}</span></a>
+            @endforeach
+        </nav>
+        <x-ui.filter-bar :action="route('applications.index')" :reset-url="route('applications.index')">
+            <input type="hidden" name="status" value="{{ $statusFilter }}">
+            <div class="w-full sm:max-w-xs"><label for="search" class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ __('Applicant name') }}</label><input id="search" name="search" value="{{ $search }}" placeholder="{{ __('Search applicants') }}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"></div>
+            <div class="w-full sm:max-w-xs"><label for="job_id" class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ __('Job') }}</label><select id="job_id" name="job_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"><option value="">{{ __('All jobs') }}</option>@foreach ($jobs as $job)<option value="{{ $job->id }}" @selected($jobId === $job->id)>{{ $job->title }}</option>@endforeach</select></div>
+        </x-ui.filter-bar>
+        @if ($applications->isEmpty())
+            <x-ui.empty-state icon="users" :title="__('No applications found')" :text="__('Applications matching these filters will appear here.')" />
+        @else
+            <x-ui.table :headers="[__('Applicant'), __('Job'), __('Applied'), __('Status'), __('AI match'), ['label' => __('Action'), 'align' => 'right']]">
+                @foreach ($applications as $application)
+                    <tr>
+                        <td class="px-5 py-3"><div class="flex items-center gap-3"><x-ui.avatar :src="$application->user?->profile_picture_url" :name="$application->user?->full_name ?? __('Applicant')" size="sm" /><div class="min-w-0"><p class="truncate font-medium text-slate-900 dark:text-white">{{ $application->user?->full_name ?? __('Unavailable') }}</p><p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ $application->user?->email ?? '' }}</p></div></div></td>
+                        <td class="px-5 py-3">{{ $application->job_title }}</td>
+                        <td class="px-5 py-3 whitespace-nowrap">{{ $application->submitted_at?->format('M j, Y') ?? '—' }}</td>
+                        <td class="px-5 py-3"><x-ui.badge type="application" :status="$application->status" /></td>
+                        <td class="px-5 py-3">@if (!$application->aiAnalysis)<x-ui.badge type="ai" status="pending" label="{{ __('Queued') }}" />@elseif ($application->aiAnalysis->status->value === 'completed' && $application->aiAnalysis->match_score !== null)<span class="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">{{ $application->aiAnalysis->match_score }}% {{ __('match') }}</span>@elseif ($application->aiAnalysis->status->value === 'failed')<x-ui.badge type="ai" status="failed" />@elseif ($application->aiAnalysis->status->value === 'processing')<x-ui.badge type="ai" status="processing" />@elseif ($application->aiAnalysis->status->value === 'completed')<x-ui.badge type="ai" status="completed" label="{{ __('Completed') }}" />@else<x-ui.badge type="ai" status="pending" label="{{ __('Queued') }}" />@endif</td>
+                        <td class="px-5 py-3 text-right"><a href="{{ route('applications.show', $application) }}" class="font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400">{{ __('Review') }}</a></td>
+                    </tr>
+                @endforeach
+            </x-ui.table>
+            <div>{{ $applications->links() }}</div>
+        @endif
     </div>
-
 </x-jobs.layout>

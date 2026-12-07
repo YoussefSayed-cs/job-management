@@ -23,6 +23,7 @@ class CompanyAnalyticsController extends Controller
             'overview' => $analytics->companyOverview($company),
             'distribution' => $analytics->statusDistribution($company),
             'jobBreakdown' => $analytics->applicationsPerJobPaginated($company),
+            'dailyApplications' => $analytics->dailyApplications($company),
         ]);
     }
 }

@@ -8,6 +8,7 @@ use App\Services\ApplicationStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Illuminate\View\View;
 use Shagalni\Shared\Enums\ApplicationStatus;
 use Shagalni\Shared\Models\Application;
@@ -28,6 +29,7 @@ class ApplicationReviewController extends Controller
 
         $statusFilter = $filters['status'] ?? null;
         $search = $filters['search'] ?? null;
+        $jobId = $filters['job_id'] ?? null;
 
         $applications = Application::query()
             ->where('company_id', $company->id)
@@ -39,19 +41,19 @@ class ApplicationReviewController extends Controller
             ->when($statusFilter, function ($query, $status) {
                 $query->where('status', $status);
             })
-            ->when($search, function ($query, $search) {
-                $query->where(function ($query) use ($search) {
-                    $query->whereEscapedLike('job_title', $search)
-                        ->orWhereHas('user', function ($userQuery) use ($search) {
-                            $userQuery->whereEscapedLike('full_name', $search)
-                                ->whereEscapedLike('email', $search, 'or');
-                        });
-                });
-            })->latest('submitted_at')->orderBy('id')->paginate(15)->withQueryString();
+            ->when($jobId, fn ($query, $jobId) => $query->where('job_vacancy_id', $jobId))
+            ->when($search, fn ($query, $search) => $query->whereHas('user', fn ($userQuery) => $userQuery->whereEscapedLike('full_name', $search)))
+            ->latest('submitted_at')->orderBy('id')->paginate(15)->withQueryString();
 
         $statuses = ApplicationStatus::cases();
+        $statusCounts = Application::query()
+            ->where('company_id', $company->id)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+        $jobs = $company->jobVacancies()->orderBy('title')->get(['id', 'title']);
 
-        return view('applications.index', compact('applications', 'statuses', 'statusFilter', 'search'));
+        return view('applications.index', compact('applications', 'statuses', 'statusFilter', 'search', 'statusCounts', 'jobs', 'jobId'));
     }
 
     /**
@@ -117,6 +119,12 @@ class ApplicationReviewController extends Controller
         abort_unless(Storage::disk('local')->exists($snapshot->file_path), 404);
 
         $path = Storage::disk('local')->path($snapshot->file_path);
+
+        if (request()->boolean('inline')) {
+            return response()->file($path, [
+                'Content-Disposition' => HeaderUtils::makeDisposition('inline', $snapshot->original_name),
+            ]);
+        }
 
         return response()->download($path, $snapshot->original_name);
     }

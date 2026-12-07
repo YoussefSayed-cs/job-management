@@ -19,6 +19,7 @@ class IndexApplicationsRequest extends FormRequest
         return [
             'status' => ['nullable', Rule::enum(ApplicationStatus::class)],
             'search' => ['nullable', 'string', 'max:100'],
+            'job_id' => ['nullable', 'uuid', 'exists:job_vacancies,id'],
         ];
     }
 }

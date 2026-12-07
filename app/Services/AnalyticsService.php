@@ -5,11 +5,13 @@ namespace App\Services;
 use Carbon\CarbonPeriod;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Shagalni\Shared\Enums\ApplicationStatus;
+use Shagalni\Shared\Enums\ChangeRequestStatus;
 use Shagalni\Shared\Enums\JobStatus;
 use Shagalni\Shared\Enums\UserRole;
 use Shagalni\Shared\Models\Application;
 use Shagalni\Shared\Models\ApplicationStatusHistory;
 use Shagalni\Shared\Models\Company;
+use Shagalni\Shared\Models\CompanyChangeRequest;
 use Shagalni\Shared\Models\JobVacancy;
 use Shagalni\Shared\Models\User;
 
@@ -96,6 +98,19 @@ class AnalyticsService
                     ->count('user_id'),
             ],
             'statusDistribution' => $statusDistribution,
+            'pendingReviewCount' => (int) ($statusDistribution[ApplicationStatus::Pending->value] ?? 0),
+            'interviewsScheduledCount' => (int) ($statusDistribution[ApplicationStatus::Interview->value] ?? 0),
+            'recentApplications' => Application::query()
+                ->where('company_id', $company->id)
+                ->with(['user:id,full_name,profile_picture', 'jobVacancy:id,title'])
+                ->latest('submitted_at')
+                ->limit(6)
+                ->get(),
+            'pendingChangeRequest' => CompanyChangeRequest::query()
+                ->where('company_id', $company->id)
+                ->where('status', ChangeRequestStatus::Pending)
+                ->latest()
+                ->first(),
             'jobStats' => [
                 'total' => (int) $summary->total,
                 'active' => (int) $summary->active,

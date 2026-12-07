@@ -1,145 +1,32 @@
-<div class="space-y-5">
-
-    <div>
-        <label for="title" class="mb-2 block text-sm font-medium">Job Title *</label>
-        <input id="title" name="title" required maxlength="255" value="{{ old('title', $job?->title) }}"
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
-        @error('title')
-        <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+@php($input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white')
+<form method="POST" action="{{ $job ? route('jobs.update', $job) : route('jobs.store') }}" class="pb-24">
+    @csrf
+    @if ($job) @method('PUT') @endif
+    <div class="space-y-5">
+        <x-ui.card :title="__('Basics')" :description="__('Set the role and where the work takes place.')">
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div class="sm:col-span-2"><label for="title" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Job title') }} *</label><input id="title" name="title" required maxlength="255" value="{{ old('title', $job?->title) }}" class="{{ $input }}">@error('title')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+                <div><label for="job_category_id" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Category') }} *</label><select id="job_category_id" name="job_category_id" required class="{{ $input }}"><option value="">{{ __('Select category') }}</option>@foreach ($categories as $category)<option value="{{ $category->id }}" @selected(old('job_category_id', $job?->job_category_id) === $category->id)>{{ $category->name }}</option>@endforeach</select>@error('job_category_id')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+                <div><label for="location" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Location') }} *</label><input id="location" name="location" required maxlength="255" value="{{ old('location', $job?->location) }}" class="{{ $input }}">@error('location')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+                <div><label for="employment_type" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Employment type') }} *</label><select id="employment_type" name="employment_type" required class="{{ $input }}"><option value="">{{ __('Select type') }}</option>@foreach (\Shagalni\Shared\Enums\EmploymentType::cases() as $type)<option value="{{ $type->value }}" @selected(old('employment_type', $job?->employment_type?->value) === $type->value)>{{ \Illuminate\Support\Str::headline($type->value) }}</option>@endforeach</select>@error('employment_type')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+                <div><label for="work_location_type" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Work location type') }} *</label><select id="work_location_type" name="work_location_type" required class="{{ $input }}"><option value="">{{ __('Select type') }}</option>@foreach (\Shagalni\Shared\Enums\WorkLocationType::cases() as $type)<option value="{{ $type->value }}" @selected(old('work_location_type', $job?->work_location_type?->value) === $type->value)>{{ \Illuminate\Support\Str::headline($type->value) }}</option>@endforeach</select>@error('work_location_type')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+            </div>
+        </x-ui.card>
+        <x-ui.card :title="__('Details')" :description="__('Describe the role and the qualifications candidates need.')">
+            <div class="space-y-5">
+                <div><label for="description" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Description') }} *</label><textarea id="description" name="description" rows="6" required class="{{ $input }}">{{ old('description', $job?->description) }}</textarea>@error('description')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+                <div><label for="requirements" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Requirements') }} *</label><textarea id="requirements" name="requirements" rows="5" required class="{{ $input }}">{{ old('requirements', $job?->requirements) }}</textarea>@error('requirements')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+                <div x-data="{ rawSkills: @js(old('required_skills', $job?->required_skills ?? '')), get skills() { return this.rawSkills.split(',').map((skill) => skill.trim()).filter(Boolean); } }"><label for="required_skills" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Required skills') }}</label><input id="required_skills" name="required_skills" x-model="rawSkills" placeholder="PHP, Laravel, SQL" class="{{ $input }}"><div class="mt-2 flex flex-wrap gap-2" x-show="skills.length" aria-label="{{ __('Required skill tags') }}"><template x-for="skill in skills" :key="skill"><span class="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-800/60 dark:bg-indigo-950/40 dark:text-indigo-300" x-text="skill"></span></template></div>@error('required_skills')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+                <div class="max-w-sm"><label for="experience_level" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Experience level') }}</label><select id="experience_level" name="experience_level" class="{{ $input }}"><option value="">{{ __('Not specified') }}</option>@foreach (\Shagalni\Shared\Enums\ExperienceLevel::cases() as $level)<option value="{{ $level->value }}" @selected(old('experience_level', $job?->experience_level?->value) === $level->value)>{{ \Illuminate\Support\Str::headline($level->value) }}</option>@endforeach</select>@error('experience_level')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+            </div>
+        </x-ui.card>
+        <x-ui.card :title="__('Compensation & deadline')" :description="__('Salary is optional. The deadline must be today or later.')">
+            <div class="grid gap-5 sm:grid-cols-3">
+                <div><label for="salary_min" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Minimum salary') }}</label><input id="salary_min" name="salary_min" type="number" min="0" step="0.01" value="{{ old('salary_min', $job?->salary_min) }}" class="{{ $input }}">@error('salary_min')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+                <div><label for="salary_max" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Maximum salary') }}</label><input id="salary_max" name="salary_max" type="number" min="0" step="0.01" value="{{ old('salary_max', $job?->salary_max) }}" class="{{ $input }}">@error('salary_max')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+                <div><label for="application_deadline" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Application deadline') }}</label><input id="application_deadline" name="application_deadline" type="date" value="{{ old('application_deadline', $job?->application_deadline?->format('Y-m-d')) }}" class="{{ $input }}">@error('application_deadline')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
+            </div>
+        </x-ui.card>
     </div>
-
-    <div>
-        <label for="job_category_id" class="mb-2 block text-sm font-medium">Job Category *</label>
-        <select id="job_category_id" name="job_category_id" required
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
-            <option value="">Select category</option>
-            @foreach ($categories as $category)
-                <option value="{{ $category->id }}" @selected(old('job_category_id', $job?->job_category_id) === $category->id)>
-                    {{ $category->name }}
-                </option>
-            @endforeach
-        </select>
-        @error('job_category_id')
-        <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-    </div>
-
-    <div>
-        <label for="description" class="mb-2 block text-sm font-medium">Description *</label>
-        <textarea id="description" name="description" rows="5" required
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">{{ old('description', $job?->description) }}</textarea>
-        @error('description')
-        <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-    </div>
-
-    <div>
-        <label for="requirements" class="mb-2 block text-sm font-medium">Requirements *</label>
-        <textarea id="requirements" name="requirements" rows="5" required
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">{{ old('requirements', $job?->requirements) }}</textarea>
-        @error('requirements')
-        <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-    </div>
-
-    <div>
-        <label for="location" class="mb-2 block text-sm font-medium">Location *</label>
-        <input id="location" name="location" required maxlength="255" value="{{ old('location', $job?->location) }}"
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
-        @error('location')
-        <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-    </div>
-
-    <div class="grid gap-5 md:grid-cols-2">
-
-        <div>
-            <label for="employment_type" class="mb-2 block text-sm font-medium">Employment Type *</label>
-            <select id="employment_type" name="employment_type" required
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
-                <option value="">Select type</option>
-                @foreach (\Shagalni\Shared\Enums\EmploymentType::cases() as $type)
-                    <option value="{{ $type->value }}" @selected(old('employment_type', $job?->employment_type?->value) === $type->value)>
-                        {{ \Illuminate\Support\Str::headline($type->value) }}
-                    </option>
-                @endforeach
-            </select>
-            @error('employment_type')
-            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
-            <label for="work_location_type" class="mb-2 block text-sm font-medium">Work Location Type *</label>
-            <select id="work_location_type" name="work_location_type" required
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
-                <option value="">Select work location</option>
-                @foreach (\Shagalni\Shared\Enums\WorkLocationType::cases() as $type)
-                    <option value="{{ $type->value }}" @selected(old('work_location_type', $job?->work_location_type?->value) === $type->value)>
-                        {{ \Illuminate\Support\Str::headline($type->value) }}
-                    </option>
-                @endforeach
-            </select>
-            @error('work_location_type')
-            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
-            <label for="experience_level" class="mb-2 block text-sm font-medium">Experience Level</label>
-            <select id="experience_level" name="experience_level"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
-                <option value="">Not specified</option>
-                @foreach (\Shagalni\Shared\Enums\ExperienceLevel::cases() as $level)
-                    <option value="{{ $level->value }}" @selected(old('experience_level', $job?->experience_level?->value) === $level->value)>
-                        {{ \Illuminate\Support\Str::headline($level->value) }}
-                    </option>
-                @endforeach
-            </select>
-            @error('experience_level')
-            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
-            <label for="application_deadline" class="mb-2 block text-sm font-medium">Application Deadline</label>
-            <input type="date" id="application_deadline" name="application_deadline"
-                value="{{ old('application_deadline', $job?->application_deadline?->format('Y-m-d')) }}"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
-            @error('application_deadline')
-            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
-            <label for="salary_min" class="mb-2 block text-sm font-medium">Minimum Salary</label>
-            <input type="number" min="0" step="0.01" id="salary_min" name="salary_min"
-                value="{{ old('salary_min', $job?->salary_min) }}"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
-            @error('salary_min')
-            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
-            <label for="salary_max" class="mb-2 block text-sm font-medium">Maximum Salary</label>
-            <input type="number" min="0" step="0.01" id="salary_max" name="salary_max"
-                value="{{ old('salary_max', $job?->salary_max) }}"
-                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">
-            @error('salary_max')
-            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-        </div>
-
-    </div>
-
-    <div>
-        <label for="required_skills" class="mb-2 block text-sm font-medium">Required Skills</label>
-        <textarea id="required_skills" name="required_skills" rows="3"
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800">{{ old('required_skills', $job?->required_skills) }}</textarea>
-        @error('required_skills')
-        <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-    </div>
-
-    <div class="flex flex-wrap gap-3 border-t border-slate-100 pt-5 dark:border-slate-800">
-        <button type="submit"
-            class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
-            {{ $job ? 'Save Changes' : 'Publish Job' }}
-        </button>
-
-        <a href="{{ $job ? route('jobs.show', $job) : route('jobs.index') }}"
-            class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
-            Cancel
-        </a>
-    </div>
-</div>
+    <div class="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95"><div class="mx-auto flex max-w-7xl justify-end gap-2"><a href="{{ $job ? route('jobs.show', $job) : route('jobs.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">{{ __('Cancel') }}</a><button type="submit" class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600">{{ $job ? __('Save changes') : __('Save job') }}</button></div></div>
+</form>

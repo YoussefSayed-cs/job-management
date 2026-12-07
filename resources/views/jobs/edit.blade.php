@@ -1,15 +1,1 @@
-<x-jobs.layout title="Edit Job">
-    <div class="mx-auto max-w-4xl space-y-6">
-
-        <x-jobs.page-heading title="Edit Job" description="Update the information of this job vacancy." />
-
-        <form method="POST" action="{{ route('jobs.update', $job) }}"
-            class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            @csrf
-            @method('PUT')
-
-            @include('jobs._form')
-        </form>
-
-    </div>
-</x-jobs.layout>
+<x-jobs.layout title="Edit job"><div class="space-y-6"><x-ui.page-header :title="__('Edit job')" :description="$job->title" :breadcrumbs="[['label' => __('Jobs'), 'url' => route('jobs.index')], ['label' => $job->title, 'url' => route('jobs.show', $job)], ['label' => __('Edit')]]" />@if ($errors->any())<div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300">{{ __('Please correct the errors below.') }}</div>@endif@include('jobs._form')</div></x-jobs.layout>

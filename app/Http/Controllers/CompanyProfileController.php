@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Shagalni\Shared\Enums\ChangeRequestStatus;
 
 class CompanyProfileController extends Controller
 {
@@ -19,7 +20,12 @@ class CompanyProfileController extends Controller
 
         Gate::authorize('viewOwnProfile', $company);
 
-        return view('companies.profile', compact('company'));
+        $pendingChangeRequest = $company->changeRequests()
+            ->where('status', ChangeRequestStatus::Pending)
+            ->latest()
+            ->first();
+
+        return view('companies.profile', compact('company', 'pendingChangeRequest'));
     }
 
     public function update(UpdateCompanyProfileRequest $request,UpdateCompanyProfileService $service): RedirectResponse     

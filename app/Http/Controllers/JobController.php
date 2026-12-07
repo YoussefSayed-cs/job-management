@@ -26,7 +26,11 @@ class JobController extends Controller
         $filters = $request->validated();
         $user = $request->user();
 
-        $query = JobVacancy::query()->with(['company', 'category']);
+        if ($user->role === UserRole::CompanyOwner) {
+            $filters['status'] ??= JobStatus::Active->value;
+        }
+
+        $query = JobVacancy::query()->with(['company', 'category'])->withCount('applications');
 
         if ($user->role === UserRole::CompanyOwner) {
             $query->where('company_id', $user->company->id);
@@ -54,9 +58,15 @@ class JobController extends Controller
 
         $jobs = $query->latest()->orderBy('id')->paginate(10)->withQueryString();
 
+        $statusCounts = JobVacancy::query()
+            ->when($user->role === UserRole::CompanyOwner, fn ($countQuery) => $countQuery->where('company_id', $user->company->id))
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
         $categories = JobCategory::query()->orderBy('name')->get();
 
-        return view('jobs.index', compact('jobs', 'categories', 'filters'));
+        return view('jobs.index', compact('jobs', 'categories', 'filters', 'statusCounts'));
     }
 
     public function create(): View
