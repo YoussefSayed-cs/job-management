@@ -27,7 +27,9 @@ class NotificationController extends Controller
 
     public function markAllAsRead(Request $request): RedirectResponse
     {
-        $request->user()->unreadNotifications->markAsRead();
+        $request->user()->notifications()
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
 
         return back()->with('status', 'All notifications marked as read.');
     }

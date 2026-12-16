@@ -4,7 +4,7 @@ use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Str;
 use Shagalni\Shared\Models\Application;
 use Shagalni\Shared\Models\User;
-use Shagalni\Shared\Notifications\NewApplicationReceived;
+use Shagalni\Shared\Notifications\NewApplicationSubmitted;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -15,7 +15,7 @@ function createNotificationCenterNotification(User $owner, string $jobTitle = 'N
     $application = makeApplicationFor($owner);
     $application->update(['job_title' => $jobTitle]);
 
-    $owner->notify(NewApplicationReceived::forApplication($application));
+    $owner->notify(NewApplicationSubmitted::forApplication($application));
 
     return $owner->notifications()->latest()->firstOrFail();
 }
@@ -41,6 +41,20 @@ it('shows only the authenticated owners notifications', function () {
         ->assertOk()
         ->assertSee('My Private Notification')
         ->assertDontSee('Another Owners Notification');
+});
+
+it('paginates notifications for the authenticated owner', function () {
+    $owner = approvedOwner();
+
+    foreach (range(1, 16) as $number) {
+        createNotificationCenterUrlNotification($owner, route('dashboard').'?item='.$number);
+    }
+
+    $this->actingAs($owner)
+        ->get(route('notifications.index'))
+        ->assertOk()
+        ->assertViewHas('notifications', fn ($notifications) => $notifications->count() === 15
+            && $notifications->hasMorePages());
 });
 
 it('cannot mark another users notification as read', function () {

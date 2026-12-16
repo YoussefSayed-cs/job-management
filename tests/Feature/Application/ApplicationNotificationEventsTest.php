@@ -12,8 +12,8 @@ use Shagalni\Shared\Listeners\NotifyCompanyOwnerOfNewApplication;
 use Shagalni\Shared\Listeners\NotifyCompanyOwnerOfWithdrawal;
 use Shagalni\Shared\Models\AiAnalysis;
 use Shagalni\Shared\Models\ApplicationStatusHistory;
-use Shagalni\Shared\Notifications\ApplicationWithdrawnNotice;
-use Shagalni\Shared\Notifications\NewApplicationReceived;
+use Shagalni\Shared\Notifications\ApplicationWithdrawn as ApplicationWithdrawnNotification;
+use Shagalni\Shared\Notifications\NewApplicationSubmitted;
 use Shagalni\Shared\Observers\ApplicationStatusHistoryObserver;
 
 test('initial application history does not dispatch a status event', function () {
@@ -64,13 +64,13 @@ test('withdrawal notifies only the owner of the application company', function (
 
     app(NotifyCompanyOwnerOfWithdrawal::class)->handle(new ApplicationWithdrawn($history));
 
-    Notification::assertSentTo($owner, ApplicationWithdrawnNotice::class, function ($notification, array $channels) use ($application) {
+    Notification::assertSentTo($owner, ApplicationWithdrawnNotification::class, function ($notification, array $channels) use ($application) {
         return $channels === ['database', 'mail']
             && $notification->applicationId === $application->id
             && $notification->status === ApplicationStatus::Withdrawn->value
             && $notification->message === 'I accepted another role.';
     });
-    Notification::assertNotSentTo($otherOwner, ApplicationWithdrawnNotice::class);
+    Notification::assertNotSentTo($otherOwner, ApplicationWithdrawnNotification::class);
 });
 
 test('new application notifies its company owner independently of AI analysis outcome', function () {
@@ -90,7 +90,7 @@ test('new application notifies its company owner independently of AI analysis ou
     $payload = null;
     app(NotifyCompanyOwnerOfNewApplication::class)->handle(new ApplicationSubmitted($application));
 
-    Notification::assertSentTo($owner, NewApplicationReceived::class, function ($notification, array $channels) use ($application, $owner, &$payload) {
+    Notification::assertSentTo($owner, NewApplicationSubmitted::class, function ($notification, array $channels) use ($application, $owner, &$payload) {
         $payload = $notification->toArray($owner);
 
         return $channels === ['database', 'mail']
@@ -98,7 +98,7 @@ test('new application notifies its company owner independently of AI analysis ou
             && $notification->jobTitle === $application->job_title
             && $notification->status === ApplicationStatus::Pending->value;
     });
-    Notification::assertNotSentTo($otherOwner, NewApplicationReceived::class);
+    Notification::assertNotSentTo($otherOwner, NewApplicationSubmitted::class);
 
     expect(array_keys($payload))->toBe([
         'application_id',
@@ -128,7 +128,7 @@ test('company owner application notifications queue database and email channels 
         SendQueuedNotifications::class,
         fn (SendQueuedNotifications $job): bool => in_array(
             $job->notification::class,
-            [NewApplicationReceived::class, ApplicationWithdrawnNotice::class],
+            [NewApplicationSubmitted::class, ApplicationWithdrawnNotification::class],
             true
         )
     );
