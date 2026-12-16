@@ -12,6 +12,7 @@ use App\Policies\UserPolicy;
 use App\View\Composers\SidebarBadgeComposer;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -44,13 +45,11 @@ class AppServiceProvider extends ServiceProvider
     {
         EloquentBuilder::macro('whereEscapedLike', function (string $column, string $value, string $boolean = 'and') {
             /** @var EloquentBuilder $this */
+            /** @var \Illuminate\Database\Eloquent\Model $model */
+            $model = $this->getModel();
             $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
 
-            return $this->whereRaw(
-                $this->getModel()->qualifyColumn($column)." like ? escape '!'",
-                ["%{$escaped}%"],
-                $boolean
-            );
+            return $this->whereRaw($model->qualifyColumn($column)." like ? escape '!'", ["%{$escaped}%"], $boolean);
         });
 
         Gate::policy(JobVacancy::class, JobPolicy::class);
@@ -63,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
 
         Paginator::defaultView('vendor.pagination.tailwind');
         View::composer('layouts.app.sidebar', SidebarBadgeComposer::class);
+
+        Model::preventLazyLoading(! app()->isProduction());
 
         $this->configureDefaults();
     }

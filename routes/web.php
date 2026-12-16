@@ -142,7 +142,7 @@ Route::middleware([
 
     Route::patch('/applications/{application}/status', [ApplicationReviewController::class, 'updateStatus'])->name('applications.status.update');
 
-    Route::get('/applications/{application}/resume', [ApplicationReviewController::class, 'downloadResume'])->name('applications.resume.download');
+    Route::get('/applications/{application}/resume', [ApplicationReviewController::class, 'viewResume'])->name('applications.resume');
 
     // Job Categories Management
 

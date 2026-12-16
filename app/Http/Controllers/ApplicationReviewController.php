@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Application\IndexApplicationsRequest;
 use App\Http\Requests\Application\UpdateApplicationStatusRequest;
 use App\Services\ApplicationStatusService;
+use App\Services\ResumeStorageService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\HeaderUtils;
 use Illuminate\View\View;
 use Shagalni\Shared\Enums\ApplicationStatus;
 use Shagalni\Shared\Models\Application;
@@ -16,7 +16,8 @@ use Shagalni\Shared\Models\Application;
 class ApplicationReviewController extends Controller
 {
     public function __construct(
-        private readonly ApplicationStatusService $statusService
+        private readonly ApplicationStatusService $statusService,
+        private readonly ResumeStorageService $resumeStorage
     ) {}
 
     /**
@@ -106,27 +107,17 @@ class ApplicationReviewController extends Controller
     }
 
     /**
-     * Download the private Resume Snapshot.
+     * Stream the private Resume Snapshot through the application.
      */
-    public function downloadResume(Application $application)
+    public function viewResume(Application $application): Response
     {
-        Gate::authorize('view', $application);
+        Gate::authorize('viewResume', $application);
 
         $snapshot = $application->resumeSnapshot;
 
         abort_unless($snapshot, 404);
 
-        abort_unless(Storage::disk('local')->exists($snapshot->file_path), 404);
-
-        $path = Storage::disk('local')->path($snapshot->file_path);
-
-        if (request()->boolean('inline')) {
-            return response()->file($path, [
-                'Content-Disposition' => HeaderUtils::makeDisposition('inline', $snapshot->original_name),
-            ]);
-        }
-
-        return response()->download($path, $snapshot->original_name);
+        return $this->resumeStorage->serve($snapshot->file_path, $snapshot->original_name);
     }
 
     /**

@@ -33,6 +33,22 @@ class ApplicationPolicy
     }
 
     /**
+     * Only the approved owner of the application's current job can view its resume snapshot.
+     */
+    public function viewResume(User $user, Application $application): bool
+    {
+        $company = $user->company;
+        $job = $application->jobVacancy;
+
+        return $user->role === UserRole::CompanyOwner
+            && $company !== null
+            && $company->registration_status === RegistrationStatus::Approved
+            && $application->company_id === $company->id
+            && $job !== null
+            && $job->company_id === $company->id;
+    }
+
+    /**
      * Status changes require an existing Job belonging to the owner.
      * Historical applications for purged jobs are read-only.
      */
