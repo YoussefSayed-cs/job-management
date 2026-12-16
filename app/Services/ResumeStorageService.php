@@ -79,6 +79,15 @@ class ResumeStorageService
         ]);
     }
 
+    public function signedUrl(string $publicId, int $seconds = 300): string
+    {
+        return $this->cloudinaryUploadApi()->privateDownloadUrl($publicId, '', [
+            'expires_at' => time() + $seconds,
+            'resource_type' => 'raw',
+            'type' => 'authenticated',
+        ]);
+    }
+
     private function cloudinaryUploadApi(): UploadApi
     {
         return $this->uploadApi ??= (new Cloudinary(config('services.cloudinary.url')))->uploadApi();

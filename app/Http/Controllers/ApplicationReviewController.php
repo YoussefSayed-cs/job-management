@@ -36,7 +36,7 @@ class ApplicationReviewController extends Controller
             ->where('company_id', $company->id)
             ->with([
                 'user:id,full_name,email,phone,profile_picture',
-                'jobVacancy:id,title,status',
+                'jobVacancy:id,title,status,company_id',
                 'aiAnalysis:id,application_id,status,match_score,analyzed_at',
             ])
             ->when($statusFilter, function ($query, $status) {
@@ -66,6 +66,7 @@ class ApplicationReviewController extends Controller
     public function show(Application $application): View
     {
         Gate::authorize('view', $application);
+        $canViewAiAnalysis = Gate::allows('viewAiAnalysis', $application);
 
         $application->load([
             'user:id,full_name,email,phone,profile_picture',
@@ -73,13 +74,17 @@ class ApplicationReviewController extends Controller
             'resumeSnapshot',
             'statusHistories' => fn ($query) => $query->latest(),
             'statusHistories.changedBy:id,full_name',
-            'aiAnalysis',
         ]);
+
+        if ($canViewAiAnalysis) {
+            $application->load('aiAnalysis');
+        }
 
         $availableStatuses = $this->availableStatuses($application->status);
 
         return view('applications.show', [
             'application' => $application,
+            'canViewAiAnalysis' => $canViewAiAnalysis,
             'availableStatuses' => $availableStatuses,
             'messageTemplates' => collect(config('application_status_messages.templates'))
                 ->only(array_map(fn (ApplicationStatus $status) => $status->value, $availableStatuses))

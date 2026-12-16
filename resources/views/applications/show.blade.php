@@ -25,7 +25,8 @@
                     @else<x-ui.empty-state icon="document" :title="__('Resume unavailable')" :text="__('No resume snapshot was stored for this application.')" />@endif
                 </x-ui.card>
 
-                <x-ui.card :title="__('AI Analysis')">
+                @if ($canViewAiAnalysis)
+                    <x-ui.card :title="__('AI Analysis')">
                     @if ($application->aiAnalysis)
                         @php($analysis = $application->aiAnalysis)
                         @if ($analysis->status->value === 'processing')<div class="flex items-center gap-3 rounded-lg bg-sky-50 p-4 text-sm text-sky-800 dark:bg-sky-500/10 dark:text-sky-200"><x-ui.badge type="ai" status="processing" /><span>{{ __('The analysis is in progress. Refresh the page in a moment.') }}</span></div>
@@ -34,7 +35,8 @@
                         @else<x-ui.empty-state icon="clock" :title="__('Analysis not available yet')" :text="__('The analysis is queued and will appear here when ready.')" />@endif
                     @else<x-ui.empty-state icon="sparkles" :title="__('Analysis not available yet')" :text="__('No AI analysis is available for this application.')" />@endif
                     <p class="mt-4 border-t border-slate-200 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">{{ __('AI assistance only - it does not make hiring decisions.') }}</p>
-                </x-ui.card>
+                    </x-ui.card>
+                @endif
             </div>
 
             <div class="space-y-6 xl:col-span-2">

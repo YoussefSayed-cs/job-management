@@ -94,6 +94,30 @@ it('shows an owner the AI analysis for an application submitted to their company
         ->assertSee('Strong technical experience and relevant delivery history.');
 });
 
+it('hides AI results when the application job belongs to another company', function () {
+    $recordedOwner = approvedOwner();
+    $jobOwner = approvedOwner();
+    $application = makeApplicationFor($recordedOwner);
+    $jobOwnerApplication = makeApplicationFor($jobOwner);
+    $application->update(['job_vacancy_id' => $jobOwnerApplication->job_vacancy_id]);
+
+    AiAnalysis::create([
+        'application_id' => $application->id,
+        'status' => AiAnalysisStatus::Completed,
+        'match_score' => 96,
+        'feedback' => 'Private job owner feedback.',
+        'attempts' => 1,
+        'analyzed_at' => now(),
+    ]);
+
+    $this->actingAs($recordedOwner)
+        ->get(route('applications.show', $application))
+        ->assertOk()
+        ->assertDontSee('AI Analysis')
+        ->assertDontSee('96%')
+        ->assertDontSee('Private job owner feedback.');
+});
+
 it('validates application list filters and filters by valid status', function () {
     $owner = approvedOwner();
     $pendingApplicant = User::factory()->create(['full_name' => 'Pending Applicant']);

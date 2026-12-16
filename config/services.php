@@ -37,6 +37,14 @@ return [
 
     'cloudinary' => [
         'url' => env('CLOUDINARY_URL'),
+        'timeout' => (int) env('CLOUDINARY_TIMEOUT', 30),
+    ],
+
+    'gemini' => [
+        'provider' => env('GEMINI_PROVIDER', 'gemini'),
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 60),
     ],
 
     'job_seeker_portal_url' => env('JOB_SEEKER_PORTAL_URL'),

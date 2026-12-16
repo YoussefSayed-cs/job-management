@@ -26,9 +26,12 @@ class AiAnalysisPolicy
         }
 
         $company = $user->company;
+        $application = $analysis->application;
+        $job = $application?->jobVacancy;
 
         return $user->role === UserRole::CompanyOwner
             && $company?->registration_status === RegistrationStatus::Approved
-            && $analysis->application?->company_id === $company->id;
+            && $application?->company_id === $company->id
+            && $job?->company_id === $company->id;
     }
 }

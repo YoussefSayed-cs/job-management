@@ -1,10 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Shagalni\Shared\Ai\AnalysisResult;
 use Shagalni\Shared\Ai\DocumentParser;
+use Shagalni\Shared\Ai\NonRetryableAnalysisException;
 use Shagalni\Shared\Ai\ResumeAnalyzer;
+use Shagalni\Shared\Ai\RetryableAnalysisException;
 use Shagalni\Shared\Ai\UnsupportedResumeException;
 use Shagalni\Shared\Enums\AiAnalysisStatus;
 use Shagalni\Shared\Enums\ApplicationStatus;
@@ -81,6 +85,37 @@ test('it marks unsupported resumes failed without rethrowing or changing applica
 
     expect($analysis->status)->toBe(AiAnalysisStatus::Failed)
         ->and($analysis->failure_reason)->toBe('Unsupported resume format.')
+        ->and($analysis->attempts)->toBe(1)
+        ->and($this->application->fresh()->status)->toBe(ApplicationStatus::Pending);
+});
+
+test('it marks non-retryable provider configuration errors failed immediately', function () {
+    app()->instance(DocumentParser::class, new class implements DocumentParser
+    {
+        public function extract(ResumeSnapshot $snapshot): string
+        {
+            return 'Experienced PHP developer';
+        }
+    });
+
+    app()->instance(ResumeAnalyzer::class, new class implements ResumeAnalyzer
+    {
+        public function analyze(string $resumeText, array $job): AnalysisResult
+        {
+            throw new NonRetryableAnalysisException('AI analysis is not configured correctly.');
+        }
+    });
+
+    (new ProcessResumeAnalysis($this->application->id))->handle(
+        app(DocumentParser::class),
+        app(ResumeAnalyzer::class)
+    );
+
+    $analysis = AiAnalysis::where('application_id', $this->application->id)->firstOrFail();
+
+    expect($analysis->status)->toBe(AiAnalysisStatus::Failed)
+        ->and($analysis->attempts)->toBe(1)
+        ->and($analysis->failure_reason)->toBe('AI analysis is not configured correctly.')
         ->and($this->application->fresh()->status)->toBe(ApplicationStatus::Pending);
 });
 
@@ -97,21 +132,72 @@ test('it rethrows transient errors and records only a safe failure reason after 
     {
         public function analyze(string $resumeText, array $job): AnalysisResult
         {
-            throw new RuntimeException('provider secret x');
+            throw new RetryableAnalysisException('The AI service is temporarily unavailable.');
         }
     });
 
     $job = new ProcessResumeAnalysis($this->application->id);
 
-    expect(fn () => $job->handle(app(DocumentParser::class), app(ResumeAnalyzer::class)))
-        ->toThrow(RuntimeException::class, 'provider secret x');
+    expect($job->tries)->toBe(3)
+        ->and(fn () => $job->handle(app(DocumentParser::class), app(ResumeAnalyzer::class)))
+        ->toThrow(RetryableAnalysisException::class);
 
-    $job->failed(new RuntimeException('x'));
+    Log::shouldReceive('warning')
+        ->once()
+        ->with('Resume analysis failed after automatic retries.');
+    $job->failed(new RuntimeException('sensitive provider detail'));
     $analysis = AiAnalysis::where('application_id', $this->application->id)->firstOrFail();
 
     expect($analysis->status)->toBe(AiAnalysisStatus::Failed)
         ->and($analysis->failure_reason)->toBe('The AI service is temporarily unavailable. You can retry the analysis later.')
         ->and($analysis->failure_reason)->not->toContain('x');
+});
+
+test('the parser and analyzer run outside database transactions', function () {
+    $transactionLevel = DB::transactionLevel();
+    $applicationId = $this->application->id;
+
+    app()->instance(DocumentParser::class, new class($transactionLevel, $applicationId) implements DocumentParser
+    {
+        public function __construct(
+            private readonly int $transactionLevel,
+            private readonly string $applicationId
+        ) {}
+
+        public function extract(ResumeSnapshot $snapshot): string
+        {
+            expect(DB::transactionLevel())->toBe($this->transactionLevel);
+            expect(AiAnalysis::where('application_id', $this->applicationId)->firstOrFail()->status)
+                ->toBe(AiAnalysisStatus::Processing);
+
+            return 'Experienced PHP developer';
+        }
+    });
+
+    app()->instance(ResumeAnalyzer::class, new class($transactionLevel, $applicationId) implements ResumeAnalyzer
+    {
+        public function __construct(
+            private readonly int $transactionLevel,
+            private readonly string $applicationId
+        ) {}
+
+        public function analyze(string $resumeText, array $job): AnalysisResult
+        {
+            expect(DB::transactionLevel())->toBe($this->transactionLevel);
+            expect(AiAnalysis::where('application_id', $this->applicationId)->firstOrFail()->status)
+                ->toBe(AiAnalysisStatus::Processing);
+
+            return new AnalysisResult(87, 'Strong match.');
+        }
+    });
+
+    (new ProcessResumeAnalysis($this->application->id))->handle(
+        app(DocumentParser::class),
+        app(ResumeAnalyzer::class)
+    );
+
+    expect(AiAnalysis::where('application_id', $this->application->id)->firstOrFail()->status)
+        ->toBe(AiAnalysisStatus::Completed);
 });
 
 test('it does not process an analysis that is already completed', function () {

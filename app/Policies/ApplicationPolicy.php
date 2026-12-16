@@ -37,6 +37,16 @@ class ApplicationPolicy
      */
     public function viewResume(User $user, Application $application): bool
     {
+        return $this->ownerOwnsApplicationJob($user, $application);
+    }
+
+    public function viewAiAnalysis(User $user, Application $application): bool
+    {
+        return $this->ownerOwnsApplicationJob($user, $application);
+    }
+
+    private function ownerOwnsApplicationJob(User $user, Application $application): bool
+    {
         $company = $user->company;
         $job = $application->jobVacancy;
 

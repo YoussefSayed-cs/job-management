@@ -1,14 +1,16 @@
 <?php
 
+use App\Ai\GeminiResumeAnalyzer;
+use App\Ai\PdfDocxDocumentParser;
 use Shagalni\Shared\Ai\DocumentParser;
 use Shagalni\Shared\Ai\ResumeAnalyzer;
 use Shagalni\Shared\Jobs\ProcessResumeAnalysis;
 
-test('the Backoffice dispatches AI analysis without running AI adapters', function () {
-    // AI adapters live in the Job Seeker Portal. If you deliberately move the AI worker here, update the README and this test together.
+test('the Backoffice resolves the adapters that process the AI queue', function () {
     expect(ProcessResumeAnalysis::QUEUE)->toBe('ai')
         ->and((new ProcessResumeAnalysis('x'))->queue)->toBe('ai')
-        ->and(app()->bound(DocumentParser::class))->toBeFalse()
-        ->and(app()->bound(ResumeAnalyzer::class))->toBeFalse()
-        ->and(file_exists(config_path('ai.php')))->toBeFalse();
+        ->and(app(DocumentParser::class))->toBeInstanceOf(PdfDocxDocumentParser::class)
+        ->and(app(ResumeAnalyzer::class))->toBeInstanceOf(GeminiResumeAnalyzer::class)
+        ->and(config('services.gemini.provider'))->toBe('gemini')
+        ->and(config('services.gemini.timeout'))->toBe(60);
 });

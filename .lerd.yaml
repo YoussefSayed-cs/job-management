@@ -14,3 +14,8 @@ workers:
   - queue
   - schedule
   - vite
+custom_workers:
+  resume-analysis:
+    label: AI Resume Analysis
+    command: php artisan queue:work --queue=ai --tries=3 --timeout=120
+    restart: always

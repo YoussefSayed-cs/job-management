@@ -75,6 +75,34 @@ it('denies a different company owner from retrying a failed analysis', function 
     Queue::assertNothingPushed();
 });
 
+it('allows only the owner of the application job to retry a failed analysis', function () {
+    Queue::fake();
+    $recordedOwner = approvedOwner();
+    $jobOwner = approvedOwner();
+    $application = makeApplicationFor($recordedOwner);
+    $jobOwnerApplication = makeApplicationFor($jobOwner);
+    $application->forceFill([
+        'job_vacancy_id' => $jobOwnerApplication->job_vacancy_id,
+        'company_id' => $jobOwner->company->id,
+    ])->save();
+    $analysis = failedAnalysisFor($application);
+
+    $this->actingAs($recordedOwner)
+        ->post(route('ai-analyses.retry', $analysis))
+        ->assertForbidden();
+
+    expect($analysis->fresh()->status)->toBe(AiAnalysisStatus::Failed);
+    Queue::assertNothingPushed();
+
+    $this->actingAs($jobOwner)
+        ->post(route('ai-analyses.retry', $analysis))
+        ->assertRedirect();
+
+    expect($analysis->fresh()->status)->toBe(AiAnalysisStatus::Pending)
+        ->and(AiAnalysis::count())->toBe(1);
+    Queue::assertPushedOn('ai', ProcessResumeAnalysis::class);
+});
+
 it('denies a job seeker from retrying a failed analysis', function () {
     Queue::fake();
     $application = makeApplicationFor(approvedOwner());

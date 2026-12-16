@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Ai\GeminiResumeAnalyzer;
+use App\Ai\PdfDocxDocumentParser;
 use App\Policies\AiAnalysisPolicy;
 use App\Policies\ApplicationPolicy;
 use App\Policies\CompanyChangeRequestPolicy;
@@ -20,6 +22,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Shagalni\Shared\Ai\DocumentParser;
+use Shagalni\Shared\Ai\ResumeAnalyzer;
 use Shagalni\Shared\Models\AiAnalysis;
 use Shagalni\Shared\Models\Application;
 use Shagalni\Shared\Models\Company;
@@ -35,7 +39,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(DocumentParser::class, PdfDocxDocumentParser::class);
+        $this->app->bind(ResumeAnalyzer::class, GeminiResumeAnalyzer::class);
     }
 
     /**
@@ -81,11 +86,11 @@ class AppServiceProvider extends ServiceProvider
 
         Password::defaults(
             fn (): ?Password => app()->isProduction()
-                ? Password::min(12)
-                    ->mixedCase()
-                    ->letters()
-                    ->numbers()
-                    ->symbols()
+                  ? Password::min(12)
+                     ->mixedCase()
+                     ->letters()
+                     ->numbers()
+                     ->symbols()
                     ->uncompromised()
                 : null,
         );
