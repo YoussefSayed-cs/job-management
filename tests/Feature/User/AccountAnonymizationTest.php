@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\AccountAnonymizationService;
+use App\Services\ResumeStorageService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -12,6 +13,7 @@ use Shagalni\Shared\Models\Company;
 use Shagalni\Shared\Models\JobCategory;
 use Shagalni\Shared\Models\JobVacancy;
 use Shagalni\Shared\Models\Resume;
+use Shagalni\Shared\Models\ResumeSnapshot;
 use Shagalni\Shared\Models\SavedJob;
 use Shagalni\Shared\Models\User;
 
@@ -126,11 +128,13 @@ test('a suspended account becomes deactivated after anonymization', function () 
 
 test('anonymization removes the resume, saved jobs, notifications and files', function () {
     Storage::fake('public');
-    Storage::fake('local');
 
     $user = dueForAnonymization(['profile_picture' => 'avatars/me.jpg']);
     Storage::disk('public')->put('avatars/me.jpg', 'x');
-    Storage::disk('local')->put('resumes/cv.pdf', 'x');
+
+    $resumeStorage = Mockery::mock(ResumeStorageService::class);
+    $resumeStorage->shouldReceive('delete')->once()->with('resumes/cv.pdf');
+    $this->app->instance(ResumeStorageService::class, $resumeStorage);
 
     Resume::unguarded(fn () => Resume::create([
         'user_id' => $user->id,
@@ -164,7 +168,45 @@ test('anonymization removes the resume, saved jobs, notifications and files', fu
 
     // Use assertFalse(Storage::disk(...)->exists(...)) if assertMissing is unavailable
     $this->assertFalse(Storage::disk('public')->exists('avatars/me.jpg'));
-    $this->assertFalse(Storage::disk('local')->exists('resumes/cv.pdf'));
+});
+
+test('resume deletion failure does not prevent anonymization and snapshots remain', function () {
+    $user = dueForAnonymization();
+    $job = createJob();
+    $application = Application::unguarded(fn () => Application::create([
+        'job_vacancy_id' => $job->id,
+        'company_id' => $job->company_id,
+        'user_id' => $user->id,
+        'status' => 'pending',
+        'job_title' => $job->title,
+        'company_name' => 'Acme',
+        'submitted_at' => now(),
+    ]));
+
+    Resume::unguarded(fn () => Resume::create([
+        'user_id' => $user->id,
+        'file_path' => 'private/resumes/cv.pdf',
+        'original_name' => 'cv.pdf',
+        'file_size' => 1000,
+        'file_type' => 'pdf',
+    ]));
+    $snapshot = ResumeSnapshot::create([
+        'application_id' => $application->id,
+        'file_path' => 'snapshots/cv.pdf',
+        'original_name' => 'cv.pdf',
+    ]);
+
+    $resumeStorage = Mockery::mock(ResumeStorageService::class);
+    $resumeStorage->shouldReceive('delete')
+        ->once()
+        ->with('private/resumes/cv.pdf')
+        ->andThrow(new RuntimeException('Cloudinary credentials must not be logged'));
+    $this->app->instance(ResumeStorageService::class, $resumeStorage);
+
+    anonymize($user);
+
+    expect($user->refresh()->anonymized_at)->not->toBeNull()
+        ->and(ResumeSnapshot::find($snapshot->id))->not->toBeNull();
 });
 
 test('applications of an anonymized job seeker are preserved', function () {

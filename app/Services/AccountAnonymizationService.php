@@ -17,11 +17,14 @@ class AccountAnonymizationService
 {
     public const GRACE_PERIOD_DAYS = AccountLifecycleService::DELETION_GRACE_DAYS;
 
+    public function __construct(private readonly ResumeStorageService $resumeStorage) {}
+
     public function anonymize(User $user): void
     {
         $filesToDelete = [];
+        $resumePath = null;
 
-        DB::transaction(function () use ($user, &$filesToDelete) {
+        DB::transaction(function () use ($user, &$filesToDelete, &$resumePath) {
             // lock the row so two workers can't anonymize the same user together
             $locked = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
@@ -42,7 +45,7 @@ class AccountAnonymizationService
             // 2) Current resume (snapshots are NOT touched)
             $resume = $locked->resume;
             if ($resume) {
-                $filesToDelete[] = ['local', $resume->file_path];
+                $resumePath = $resume->file_path;
                 $resume->delete();
             }
 
@@ -78,6 +81,14 @@ class AccountAnonymizationService
 
         // Files are removed only after the transaction committed successfully
         $this->deleteFiles($filesToDelete);
+
+        if ($resumePath !== null) {
+            try {
+                $this->resumeStorage->delete($resumePath);
+            } catch (Throwable) {
+                Log::warning('Could not delete resume during anonymization.');
+            }
+        }
     }
 
     private function ensureCanBeAnonymized(User $user): void

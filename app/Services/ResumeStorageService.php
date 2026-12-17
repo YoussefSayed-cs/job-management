@@ -88,6 +88,14 @@ class ResumeStorageService
         ]);
     }
 
+    public function delete(string $publicId): void
+    {
+        $this->cloudinaryUploadApi()->destroy($publicId, [
+            'resource_type' => 'raw',
+            'type' => 'authenticated',
+        ]);
+    }
+
     private function cloudinaryUploadApi(): UploadApi
     {
         return $this->uploadApi ??= (new Cloudinary(config('services.cloudinary.url')))->uploadApi();
