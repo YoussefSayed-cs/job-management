@@ -44,6 +44,14 @@ Portal (apply) -> event -> ai queue -> Backoffice worker -> ai_analyses row -> B
 Backoffice Retry -> ai queue -> Backoffice worker
 ```
 
+## Scheduler
+
+The Backoffice schedules `accounts:anonymize-expired` daily at 02:00 and `jobs:purge-archived` daily at 02:30. Add this cron entry on the Backoffice host:
+
+```cron
+* * * * * php artisan schedule:run
+```
+
 ## SRS v1.4 Overview
 
 **Version:** 1.4, 9 November 2026  
