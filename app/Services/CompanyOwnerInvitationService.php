@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Notifications\CompanyOwnerInvitation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Shagalni\Shared\Enums\AccountStatus;
@@ -12,6 +12,7 @@ use Shagalni\Shared\Enums\RegistrationStatus;
 use Shagalni\Shared\Enums\UserRole;
 use Shagalni\Shared\Models\Company;
 use Shagalni\Shared\Models\User;
+use Shagalni\Shared\Notifications\CompanyOwnerInvitation;
 use Throwable;
 
 class CompanyOwnerInvitationService
@@ -69,7 +70,16 @@ class CompanyOwnerInvitationService
         try {
             $token = $this->issueToken($owner);
 
-            $owner->notify(new CompanyOwnerInvitation($token));
+            $url = URL::temporarySignedRoute(
+                'company-owner-invitation.show',
+                now()->addHours(self::INVITATION_LINK_HOURS),
+                [
+                    'user' => $owner->getRouteKey(),
+                    'token' => $token,
+                ],
+            );
+
+            $owner->notify(new CompanyOwnerInvitation($url));
 
             return true;
         } catch (Throwable $e) {

@@ -14,7 +14,11 @@ beforeEach(function () {
  */
 function deletionCancelUrl(User $user): string
 {
-    return (new AccountDeletionRequested)->toMail($user)->actionUrl;
+    return URL::temporarySignedRoute(
+        'account-deletion.cancel',
+        $user->deletion_requested_at->copy()->addDays(30),
+        ['user' => $user->getRouteKey(), 'requested' => $user->deletion_requested_at->getTimestamp()],
+    );
 }
 
 test('the link cancels the deletion request', function () {
@@ -30,7 +34,7 @@ test('the link cancels the deletion request', function () {
 
 test('a queued deletion notification is suppressed after the request is cancelled', function () {
     $user = User::factory()->create(['deletion_requested_at' => now()]);
-    $notification = new AccountDeletionRequested;
+    $notification = new AccountDeletionRequested('https://backoffice.example.test/cancel');
 
     $user->forceFill(['deletion_requested_at' => null])->save();
 

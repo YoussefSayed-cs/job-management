@@ -10,41 +10,49 @@ use Shagalni\Shared\Notifications\AccountReactivationRequested;
 
 test('account lifecycle notifications send signed links to their named routes', function () {
     Notification::fake();
+    $backofficeHost = parse_url(route('dashboard'), PHP_URL_HOST);
 
     $deletionUser = User::factory()->create(['deletion_requested_at' => now()]);
     $reactivationUser = User::factory()->deactivated()->create();
+    $deletionUrl = URL::temporarySignedRoute(
+        'account-deletion.cancel',
+        $deletionUser->deletion_requested_at->copy()->addDays(30),
+        ['user' => $deletionUser->getRouteKey(), 'requested' => $deletionUser->deletion_requested_at->getTimestamp()],
+    );
+    $reactivationUrl = URL::temporarySignedRoute(
+        'account-reactivation.confirm',
+        now()->addHours(24),
+        ['user' => $reactivationUser->getRouteKey(), 'token' => 'single-use-token'],
+    );
 
-    expect(new AccountDeletionRequested)
+    expect(new AccountDeletionRequested($deletionUrl))
         ->toBeInstanceOf(ShouldQueue::class)
-        ->and((new AccountDeletionRequested)->tries)->toBe(3)
-        ->and(new AccountReactivationRequested('single-use-token'))
+        ->and((new AccountDeletionRequested($deletionUrl))->tries)->toBe(3)
+        ->and(new AccountReactivationRequested($reactivationUrl))
         ->toBeInstanceOf(ShouldQueue::class)
-        ->and((new AccountReactivationRequested('single-use-token'))->tries)->toBe(3);
+        ->and((new AccountReactivationRequested($reactivationUrl))->tries)->toBe(3);
 
-    $deletionUser->notify(new AccountDeletionRequested);
-    $reactivationUser->notify(new AccountReactivationRequested('single-use-token'));
+    $deletionUser->notify(new AccountDeletionRequested($deletionUrl));
+    $reactivationUser->notify(new AccountReactivationRequested($reactivationUrl));
 
-    $deletionUrl = null;
     Notification::assertSentTo($deletionUser, AccountDeletionRequested::class, function ($notification) use ($deletionUser, &$deletionUrl) {
-        $deletionUrl = $notification->toMail($deletionUser)->actionUrl;
+        expect($notification->toMail($deletionUser)->actionUrl)->toBe($deletionUrl);
 
         return true;
     });
 
-    $reactivationUrl = null;
     Notification::assertSentTo($reactivationUser, AccountReactivationRequested::class, function ($notification) use ($reactivationUser, &$reactivationUrl) {
-        $reactivationUrl = $notification->toMail($reactivationUser)->actionUrl;
+        expect($notification->toMail($reactivationUser)->actionUrl)->toBe($reactivationUrl);
 
         return true;
     });
-
-    expect($deletionUrl)->not->toBeNull()
-        ->and($reactivationUrl)->not->toBeNull();
 
     $deletionUrl = (string) $deletionUrl;
     $reactivationUrl = (string) $reactivationUrl;
 
-    expect(parse_url($deletionUrl, PHP_URL_PATH))
+    expect(parse_url($deletionUrl, PHP_URL_HOST))->toBe($backofficeHost)
+        ->and(parse_url($reactivationUrl, PHP_URL_HOST))->toBe($backofficeHost)
+        ->and(parse_url($deletionUrl, PHP_URL_PATH))
         ->toBe(parse_url(route('account-deletion.cancel', [
             'user' => $deletionUser->getRouteKey(),
             'requested' => $deletionUser->deletion_requested_at->getTimestamp(),

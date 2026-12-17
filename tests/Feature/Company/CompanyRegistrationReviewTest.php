@@ -1,7 +1,5 @@
 <?php
 
-use App\Notifications\CompanyRegistrationApproved;
-use App\Notifications\CompanyRegistrationRejected;
 use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Notification;
@@ -10,6 +8,8 @@ use Shagalni\Shared\Enums\RegistrationStatus;
 use Shagalni\Shared\Enums\UserRole;
 use Shagalni\Shared\Models\Company;
 use Shagalni\Shared\Models\User;
+use Shagalni\Shared\Notifications\CompanyRegistrationApproved;
+use Shagalni\Shared\Notifications\CompanyRegistrationRejected;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -46,7 +46,8 @@ test('admin can approve a pending company registration', function () {
         ->and($company->rejection_reason)->toBeNull();
 
     Notification::assertSentTo($company->owner, CompanyRegistrationApproved::class, function ($notification, array $channels) {
-        return $channels === ['database', 'mail'];
+        return $channels === ['database', 'mail']
+            && parse_url($notification->url, PHP_URL_HOST) === parse_url(config('app.url'), PHP_URL_HOST);
     });
     Notification::assertNotSentTo($admin, CompanyRegistrationApproved::class);
 });
@@ -116,7 +117,8 @@ test('admin can reject a company registration with a reason', function () {
 
     Notification::assertSentTo($company->owner, CompanyRegistrationRejected::class, function (CompanyRegistrationRejected $notification, array $channels) use ($reason) {
         return $channels === ['database', 'mail']
-            && $notification->reason === $reason;
+            && $notification->reason === $reason
+            && parse_url($notification->portalUrl, PHP_URL_HOST) === parse_url(config('services.job_seeker_portal_url'), PHP_URL_HOST);
     });
     Notification::assertNotSentTo($admin, CompanyRegistrationRejected::class);
 });
@@ -189,7 +191,8 @@ test('rejection email directs the owner to the configured Job Seeker Portal', fu
 
     $mail = (new CompanyRegistrationRejected(
         $company,
-        'The company description is missing.'
+        'https://portal.example.test/company/register',
+        'The company description is missing.',
     ))->toMail($company->owner);
 
     expect($mail->introLines)

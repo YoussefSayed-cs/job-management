@@ -1,6 +1,5 @@
 <?php
 
-use App\Notifications\CompanyOwnerInvitation;
 use App\Services\CompanyOwnerInvitationService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -10,6 +9,7 @@ use Shagalni\Shared\Enums\RegistrationStatus;
 use Shagalni\Shared\Enums\UserRole;
 use Shagalni\Shared\Models\Company;
 use Shagalni\Shared\Models\User;
+use Shagalni\Shared\Notifications\CompanyOwnerInvitation;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -73,7 +73,7 @@ test('admin creates a company owner with an approved company and an invitation i
         ->and($owner->company->registration_status)->toBe(RegistrationStatus::Approved)
         ->and($owner->company->reviewed_by)->toBe($admin->id);
 
-    Notification::assertSentTo($owner, CompanyOwnerInvitation::class);
+    Notification::assertSentTo($owner, CompanyOwnerInvitation::class, fn (CompanyOwnerInvitation $notification): bool => parse_url($notification->url, PHP_URL_HOST) === parse_url(config('app.url'), PHP_URL_HOST));
 });
 
 test('only an admin can create company owners', function () {
@@ -122,7 +122,7 @@ test('an invited owner cannot sign in before setting a password', function () {
 test('the invitation mail contains a signed link with the token', function () {
     [$owner] = pendingInvitedOwner();
 
-    $mail = (new CompanyOwnerInvitation('abc123'))->toMail($owner);
+    $mail = (new CompanyOwnerInvitation(invitationUrl($owner, 'abc123')))->toMail($owner);
 
     expect($mail->actionUrl)->toContain('company-owner-invitation')
         ->toContain('signature=')
