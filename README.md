@@ -23,25 +23,25 @@ Both applications use the same database and should set `QUEUE_CONNECTION=databas
 | Queue | Work | Worker |
 | --- | --- | --- |
 | `default` | Mail and notifications | Either application's worker may process it. |
-| `ai` | Resume analysis (`ProcessResumeAnalysis`) | Only the Job Seeker Portal worker may process it. |
+| `ai` | Resume analysis (`ProcessResumeAnalysis`) | Backoffice worker only; it owns the parser and analyzer bindings. |
 
 Run the workers with these queue selections:
 
 ```sh
 # Backoffice
-php artisan queue:work --queue=default
+php artisan queue:work --queue=ai,default
 
 # Job Seeker Portal
-php artisan queue:work --queue=ai,default
+php artisan queue:work --queue=default
 ```
 
-**Never start a Backoffice worker with `--queue=ai`.** Backoffice has no parser or analyzer bindings; processing an AI job there would consume its three attempts and mark the analysis Failed.
+**Never start a Job Seeker Portal worker with `--queue=ai`.** The Portal has no parser or analyzer bindings; only the Backoffice owns AI processing.
 
-The Backoffice dispatches an AI job only when someone clicks Retry. That job waits on `ai` until the Portal worker runs. In local development, start the Portal worker too, or retried analyses will remain Pending. AI provider settings (`AI_API_KEY`, `AI_MODEL`, and related values) belong only in the Portal environment, never in Backoffice or the shared package.
+The Portal dispatches AI analysis after an application is submitted, and the Backoffice dispatches it when someone clicks Retry. Both jobs wait on `ai` for the Backoffice worker. Configure AI provider settings with `GEMINI_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, and `GEMINI_TIMEOUT` in the Backoffice environment only.
 
 ```text
-Portal (apply) -> event -> ai queue -> Portal worker -> ai_analyses row -> Backoffice shows it to the Company Owner only
-Backoffice Retry -> ai queue -> Portal worker
+Portal (apply) -> event -> ai queue -> Backoffice worker -> ai_analyses row -> Backoffice shows it to the Company Owner only
+Backoffice Retry -> ai queue -> Backoffice worker
 ```
 
 ## SRS v1.4 Overview

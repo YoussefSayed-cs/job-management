@@ -161,18 +161,34 @@ it('does not retry invalid resume input or invalid AI service configuration', fu
         ->toThrow($expectedException);
 })->with([
     'invalid resume payload' => [400, UnsupportedResumeException::class],
+    'unauthorized API credentials' => [401, NonRetryableAnalysisException::class],
     'invalid API credentials' => [403, NonRetryableAnalysisException::class],
 ]);
 
-it('marks temporary Gemini errors retryable without including provider response details', function () {
+it('marks temporary Gemini errors retryable without including provider response details', function (int $status) {
     configureGeminiForTest();
     Http::preventStrayRequests();
     Http::fake([
-        '*' => Http::response('private provider response', 503),
+        '*' => Http::response('private provider response', $status),
     ]);
 
     expect(fn () => app(GeminiResumeAnalyzer::class)->analyze('Private resume text', ['title' => 'Engineer']))
         ->toThrow(RetryableAnalysisException::class, 'The AI service is temporarily unavailable.');
+})->with([408, 429, 500]);
+
+it('marks malformed Gemini JSON as retryable', function () {
+    configureGeminiForTest();
+    Http::preventStrayRequests();
+    Http::fake([
+        '*' => Http::response([
+            'candidates' => [[
+                'content' => ['parts' => [['text' => '{not valid json']]],
+            ]],
+        ]),
+    ]);
+
+    expect(fn () => app(GeminiResumeAnalyzer::class)->analyze('Resume text', ['title' => 'Engineer']))
+        ->toThrow(RetryableAnalysisException::class);
 });
 
 it('does not retry when Gemini is not configured', function () {

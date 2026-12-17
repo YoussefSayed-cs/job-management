@@ -24,6 +24,8 @@ it('lets the owning company owner retry a failed analysis without duplicating re
     $owner = approvedOwner();
     $application = makeApplicationFor($owner);
     $analysis = failedAnalysisFor($application);
+    $analysisId = $analysis->id;
+    $applicationId = $analysis->application_id;
 
     $this->from(route('applications.show', $application))
         ->actingAs($owner)
@@ -32,9 +34,11 @@ it('lets the owning company owner retry a failed analysis without duplicating re
         ->assertSessionHas('status', 'The analysis has been queued again.');
 
     expect($analysis->fresh()->status)->toBe(AiAnalysisStatus::Pending)
+        ->and($analysis->fresh()->id)->toBe($analysisId)
         ->and($analysis->fresh()->failure_reason)->toBeNull()
         ->and($analysis->fresh()->attempts)->toBe(3)
         ->and(AiAnalysis::count())->toBe(1)
+        ->and(AiAnalysis::where('application_id', $applicationId)->value('id'))->toBe($analysisId)
         ->and(Application::count())->toBe(1)
         ->and($application->fresh()->status)->toBe(ApplicationStatus::Pending);
 
