@@ -46,7 +46,7 @@ Backoffice Retry -> ai queue -> Backoffice worker
 
 ## Scheduler
 
-The Backoffice schedules `accounts:anonymize-expired` daily at 02:00 and `jobs:purge-archived` daily at 02:30. Add this cron entry on the Backoffice host:
+The Backoffice schedules `accounts:anonymize-expired` daily at 02:00 and `jobs:purge-archived` daily at 02:30. Configure this cron entry to run from the Backoffice directory:
 
 ```cron
 * * * * * php artisan schedule:run
