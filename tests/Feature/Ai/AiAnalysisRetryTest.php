@@ -249,7 +249,8 @@ it('shows the retry button to the owner only for failed analyses', function () {
         ->get(route('applications.show', $pendingApplication))
         ->assertOk()
         ->assertDontSee('Retry analysis')
-        ->assertSee('Analysis not available yet');
+        ->assertSee('Analyzing resume')
+        ->assertSee('The analysis is queued and will appear here automatically.');
 
     $completedApplication = makeApplicationFor($owner);
     AiAnalysis::create([

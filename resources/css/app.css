@@ -553,6 +553,12 @@ select:focus[data-flux-control] {
 
 @keyframes app-spinner { to { transform: rotate(360deg); } }
 
+@keyframes ai-analysis-progress {
+    0% { transform: translateX(-120%); }
+    55% { transform: translateX(95%); }
+    100% { transform: translateX(320%); }
+}
+
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
@@ -607,6 +613,7 @@ select:-webkit-autofill {
     .app-body a[role="button"]:hover,
     .app-body a[role="button"]:active { transform: none; }
     .submit-feedback-spinner { animation: none; border-right-color: currentColor; }
+    .ai-analysis-progress { animation: none; transform: none; }
 }
 
 @keyframes app-page-fade {

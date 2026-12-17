@@ -94,6 +94,76 @@ it('shows an owner the AI analysis for an application submitted to their company
         ->assertSee('Strong technical experience and relevant delivery history.');
 });
 
+it('returns only the current analysis status while the owner page polls', function () {
+    $owner = approvedOwner();
+    $application = makeApplicationFor($owner);
+
+    AiAnalysis::create([
+        'application_id' => $application->id,
+        'status' => AiAnalysisStatus::Processing,
+        'attempts' => 1,
+    ]);
+
+    $this->actingAs($owner)
+        ->getJson(route('applications.ai-analysis', $application))
+        ->assertOk()
+        ->assertExactJson(['status' => 'processing']);
+
+    $this->actingAs($owner)
+        ->get(route('applications.show', $application))
+        ->assertOk()
+        ->assertSee('Analyzing resume')
+        ->assertSee('setInterval')
+        ->assertSee('3000')
+        ->assertSee('animate-spin');
+});
+
+it('returns completed analysis markup when the owner poll detects completion', function () {
+    $owner = approvedOwner();
+    $application = makeApplicationFor($owner);
+
+    AiAnalysis::create([
+        'application_id' => $application->id,
+        'status' => AiAnalysisStatus::Completed,
+        'match_score' => 91,
+        'feedback' => 'Excellent relevant experience.',
+        'attempts' => 1,
+        'analyzed_at' => now(),
+    ]);
+
+    $response = $this->actingAs($owner)
+        ->getJson(route('applications.ai-analysis', $application))
+        ->assertOk()
+        ->assertJsonPath('status', 'completed');
+
+    expect($response->json('html'))
+        ->toContain('91%')
+        ->toContain('Excellent relevant experience.');
+});
+
+it('does not expose polled AI analysis to another owner or an admin', function () {
+    $owner = approvedOwner();
+    $otherOwner = approvedOwner();
+    $application = makeApplicationFor($owner);
+
+    AiAnalysis::create([
+        'application_id' => $application->id,
+        'status' => AiAnalysisStatus::Completed,
+        'match_score' => 91,
+        'feedback' => 'Private owner feedback.',
+        'attempts' => 1,
+        'analyzed_at' => now(),
+    ]);
+
+    $this->actingAs($otherOwner)
+        ->getJson(route('applications.ai-analysis', $application))
+        ->assertForbidden();
+
+    $this->actingAs(adminUser())
+        ->getJson(route('applications.ai-analysis', $application))
+        ->assertForbidden();
+});
+
 it('hides AI results when the application job belongs to another company', function () {
     $recordedOwner = approvedOwner();
     $jobOwner = approvedOwner();

@@ -6,6 +6,7 @@ use App\Http\Requests\Application\IndexApplicationsRequest;
 use App\Http\Requests\Application\UpdateApplicationStatusRequest;
 use App\Services\ApplicationStatusService;
 use App\Services\ResumeStorageService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -90,6 +91,24 @@ class ApplicationReviewController extends Controller
                 ->only(array_map(fn (ApplicationStatus $status) => $status->value, $availableStatuses))
                 ->all(),
         ]);
+    }
+
+    /**
+     * Poll the current owner's AI analysis without exposing it to other roles.
+     */
+    public function aiAnalysisStatus(Application $application): JsonResponse
+    {
+        Gate::authorize('viewAiAnalysis', $application);
+
+        $analysis = $application->aiAnalysis;
+        $status = $analysis?->status->value ?? 'pending';
+        $payload = ['status' => $status];
+
+        if (in_array($status, ['completed', 'failed'], true)) {
+            $payload['html'] = view('applications.partials.ai-analysis-content', compact('analysis'))->render();
+        }
+
+        return response()->json($payload);
     }
 
     /**

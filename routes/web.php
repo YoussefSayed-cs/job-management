@@ -140,6 +140,9 @@ Route::middleware([
 
     Route::get('/applications/{application}', [ApplicationReviewController::class, 'show'])->name('applications.show');
 
+    Route::get('/applications/{application}/ai-analysis', [ApplicationReviewController::class, 'aiAnalysisStatus'])
+        ->name('applications.ai-analysis');
+
     Route::patch('/applications/{application}/status', [ApplicationReviewController::class, 'updateStatus'])->name('applications.status.update');
 
     Route::get('/applications/{application}/resume', [ApplicationReviewController::class, 'viewResume'])->name('applications.resume');
