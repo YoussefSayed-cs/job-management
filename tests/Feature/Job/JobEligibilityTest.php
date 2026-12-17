@@ -88,11 +88,16 @@ it('accepts a job without a deadline', function () {
     expectEligibility($job, true);
 });
 
-it('does not hide jobs solely because the owner has a pending account deletion request', function () {
+it('hides jobs while the owner has a pending account deletion request and restores them on cancellation', function () {
     $owner = approvedOwner();
     $job = eligibilityJob($owner);
 
-    $owner->forceFill(['deletion_requested_at' => now()])->save();
+    $requestedAt = now();
+    $owner->forceFill(['deletion_requested_at' => $requestedAt])->save();
+
+    expectEligibility($job, false);
+
+    app(AccountLifecycleService::class)->cancelDeletion($owner, $requestedAt->getTimestamp());
 
     expectEligibility($job, true);
 });
